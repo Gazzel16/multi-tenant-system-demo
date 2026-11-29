@@ -30,31 +30,31 @@ export function LoginBrandPanel() {
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id="login-navy" x1="0" y1="0" x2="1" y2="1">
-            <stop stopColor="#02066F" />
-            <stop offset="1" stopColor="#071992" />
+          <linearGradient id="login-deep" x1="0" y1="0" x2="1" y2="1">
+            <stop stopColor="#0B6B3A" />
+            <stop offset="1" stopColor="#095530" />
           </linearGradient>
-          <linearGradient id="login-blue" x1="0" y1="0" x2="1" y2="1">
-            <stop stopColor="#1025B1" />
-            <stop offset="1" stopColor="#1754D1" />
+          <linearGradient id="login-green" x1="0" y1="0" x2="1" y2="1">
+            <stop stopColor="#128A4B" />
+            <stop offset="1" stopColor="#1BAF62" />
           </linearGradient>
         </defs>
-        <path fill="#DCE7FF" d="M0 0H873C812 326 1000 590 686 900H0Z" />
+        <path fill="#DCF5E6" d="M0 0H873C812 326 1000 590 686 900H0Z" />
         <path
-          fill="url(#login-blue)"
+          fill="url(#login-green)"
           d="M0 0H895C895 301 737 497 832 671 854 760 721 858 573 900H0Z"
         />
         <path
-          fill="url(#login-navy)"
+          fill="url(#login-deep)"
           d="M0 0H895C898 375 631 674 349 870 194 821 76 761 0 695Z"
         />
         <path
-          fill="#122CAB"
+          fill="#0A5C32"
           opacity=".3"
           d="M620 0H742L846 249 795 371C705 229 652 122 620 0Z"
         />
         <path
-          fill="#1033BF"
+          fill="#147A43"
           opacity=".45"
           d="M313 900 541 649C630 590 778 657 740 789L573 900Z"
         />
@@ -62,7 +62,7 @@ export function LoginBrandPanel() {
       <div className={styles.brandContent}>
         <BrandLogo inverted />
         <h2 className={styles.brandHeading}>
-          Fueling
+          Moving
           <br />
           Your Business
           <br />

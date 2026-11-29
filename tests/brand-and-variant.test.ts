@@ -58,7 +58,7 @@ test("variant creation stores the user's company and leaves a super admin unassi
     brand: { findUnique: async () => ({ company_id: null as string | null }) },
     variant: { create: async (args: { data: { company_id: string | null; name: string; brand_id: string } }) => {
       saved.push(args.data.company_id);
-      return { ...args.data, id: brand, created_by: access.userId, created_at: new Date(), updated_at: new Date(), brand: { id: brand, name: "Shell" }, company: null };
+      return { ...args.data, id: brand, description: null, photo_path: null, photo_mime: null, is_active: true, created_by: access.userId, created_at: new Date(), updated_at: new Date(), brand: { id: brand, name: "Shell" }, company: null };
     } },
     user: { findMany: async () => [] },
   };
@@ -84,7 +84,7 @@ test("brand and variant thunks call the catalog API", async () => {
   const calls: { url: string; init?: RequestInit }[] = [];
   const brandRecord = {
     id: brand, company_id: company, company: { id: company, name: "System Demo" }, created_by: "creator", created_by_name: "Ada",
-    name: "Shell", variant_count: 0, created_at: "2026-10-14T00:00:00Z", updated_at: "2026-10-14T00:00:00Z",
+    name: "Shell", variant_count: 0, is_active: true, created_at: "2026-10-14T00:00:00Z", updated_at: "2026-10-14T00:00:00Z",
   };
   globalThis.fetch = async (url, init) => {
     calls.push({ url: String(url), init });

@@ -7,6 +7,7 @@ export const PAGE_KEYS = {
   brandsAndVariants: "brandsAndVariants",
   suppliers: "suppliers",
   productTypes: "productTypes",
+  products: "products",
   purchaseOrders: "purchaseOrders",
   receiving: "receiving",
   inventory: "inventory",
@@ -51,6 +52,13 @@ export const PAGE_CATALOG: readonly PageCatalogItem[] = [
     label: "Dashboard",
     href: "/dashboard",
     view_permission: "home.view",
+  },
+  {
+    key: PAGE_KEYS.products,
+    label: "Products",
+    href: "/products",
+    view_permission: "products.view",
+    navigation: true,
   },
   {
     key: PAGE_KEYS.users,

@@ -224,6 +224,7 @@ model brand {
   supplier_id String?   @db.Uuid
   created_by  String?   @db.Uuid
   name        String    @db.VarChar(160)
+  is_active   Boolean   @default(true)
   created_at  DateTime  @default(now()) @db.Timestamptz(6)
   updated_at  DateTime  @updatedAt @db.Timestamptz(6)
   company     company?  @relation(fields: [company_id], references: [id], onDelete: Restrict)
@@ -234,6 +235,7 @@ model brand {
   @@index([created_by])
   @@index([company_id])
   @@index([supplier_id])
+  @@index([is_active])
 }
 
 model variant {
@@ -246,6 +248,7 @@ model variant {
   // Relative path under uploads/, e.g. variants/<id>.jpg. Swap storage later without changing this shape.
   photo_path  String?  @db.VarChar(500)
   photo_mime  String?  @db.VarChar(80)
+  is_active   Boolean  @default(true)
   created_at  DateTime @default(now()) @db.Timestamptz(6)
   updated_at  DateTime @updatedAt @db.Timestamptz(6)
   brand       brand    @relation(fields: [brand_id], references: [id], onDelete: Restrict)
@@ -256,6 +259,7 @@ model variant {
   @@index([created_by])
   @@index([brand_id])
   @@index([company_id])
+  @@index([is_active])
 }
 
 model supplier {

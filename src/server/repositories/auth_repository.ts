@@ -1,4 +1,5 @@
-import { getDatabase, type Database } from "@/server/lib/database";
+import { randomUUID } from "node:crypto";
+import { getDatabase, type Database, type DatabaseExecutor } from "@/server/lib/database";
 
 export const authRepository = {
   /** Find the reserved super_admin role by slug and return its ID and scope. Return null when the role has not been created. */
@@ -6,6 +7,72 @@ export const authRepository = {
     return getDatabase().roles.findUnique({
       where: { slug: "super_admin" },
       select: { id: true, scope: true },
+    });
+  },
+  /** Ensure the global consumer role exists with the products catalog page and view permission. */
+  async ensure_consumer_role(client: DatabaseExecutor = getDatabase()) {
+    let role = await client.roles.findUnique({
+      where: { slug: "consumer" },
+      select: { id: true, scope: true },
+    });
+    if (role) {
+      if (role.scope !== "global") {
+        throw new Error("The consumer role must have global scope.");
+      }
+      await client.roles.updateMany({
+        where: { id: role.id, scope: "global" },
+        data: { is_system: true, is_default_role: false, name: "Consumer" },
+      });
+    } else {
+      role = await client.roles.create({
+        data: {
+          name: "Consumer",
+          slug: "consumer",
+          scope: "global",
+          is_system: true,
+          is_default_role: false,
+        },
+        select: { id: true, scope: true },
+      });
+    }
+    await client.role_pages.upsert({
+      where: { role_id_page_key: { role_id: role.id, page_key: "products" } },
+      create: { role_id: role.id, page_key: "products" },
+      update: {},
+    });
+    await client.role_permissions.upsert({
+      where: {
+        role_id_permission_key: {
+          role_id: role.id,
+          permission_key: "products.view",
+        },
+      },
+      create: {
+        role_id: role.id,
+        permission_key: "products.view",
+        access_scope: "all",
+      },
+      update: { access_scope: "all" },
+    });
+    return role;
+  },
+  /** Create a Google-signed-in consumer account and assign the global consumer role. */
+  async create_consumer_user(input: { name: string; email: string }) {
+    return getDatabase().$transaction(async (tx) => {
+      const role = await authRepository.ensure_consumer_role(tx);
+      const id = randomUUID();
+      const user = await tx.user.create({
+        data: {
+          id,
+          name: input.name,
+          email: input.email,
+        },
+        select: { id: true, name: true, email: true },
+      });
+      await tx.user_role.create({
+        data: { user_id: user.id, role_id: role.id, scope: "global" },
+      });
+      return user;
     });
   },
   /** Create or normalize the global super_admin role, upsert the user profile and ensure its global assignment in one transaction. Return false if the existing role has an incompatible scope or the guarded role update no longer matches. */

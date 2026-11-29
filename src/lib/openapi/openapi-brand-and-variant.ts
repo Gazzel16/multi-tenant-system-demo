@@ -45,7 +45,7 @@ function collection(tag: string, summary: string, extra: object[]) {
 export const brandAndVariantSchemas = {
   Brand: {
     type: "object",
-    required: ["id", "company_id", "company", "name", "variant_count", "created_at", "updated_at"],
+    required: ["id", "company_id", "company", "name", "variant_count", "is_active", "created_at", "updated_at"],
     properties: {
       id,
       company_id: { ...id, nullable: true },
@@ -56,6 +56,7 @@ export const brandAndVariantSchemas = {
       supplier_id: { ...id, nullable: true },
       supplier: { type: "object", nullable: true, properties: { id, name } },
       variant_count: { type: "integer", readOnly: true },
+      is_active: { type: "boolean", description: "When false, the brand is hidden from the consumer catalog." },
       created_at: { type: "string", format: "date-time" },
       updated_at: { type: "string", format: "date-time" },
     },
@@ -70,7 +71,7 @@ export const brandAndVariantSchemas = {
     type: "object",
     additionalProperties: false,
     required: ["id", "name"],
-    properties: { id, name, supplier_id: id },
+    properties: { id, name, supplier_id: id, is_active: { type: "boolean" } },
   },
   BrandResponse: { type: "object", required: ["brand"], properties: { brand: ref("Brand") } },
   BrandsPage: {
@@ -85,7 +86,7 @@ export const brandAndVariantSchemas = {
   },
   Variant: {
     type: "object",
-    required: ["id", "brand_id", "brand", "company_id", "company", "name", "description", "photo_url", "created_at", "updated_at"],
+    required: ["id", "brand_id", "brand", "company_id", "company", "name", "description", "photo_url", "is_active", "created_at", "updated_at"],
     properties: {
       id,
       brand_id: id,
@@ -97,6 +98,7 @@ export const brandAndVariantSchemas = {
       name,
       description: { type: "string", maxLength: 250, nullable: true },
       photo_url: { type: "string", nullable: true, readOnly: true, description: "Public /uploads URL for the optional variant photo." },
+      is_active: { type: "boolean", description: "When false, the variant is hidden from the consumer catalog." },
       created_at: { type: "string", format: "date-time" },
       updated_at: { type: "string", format: "date-time" },
     },
@@ -123,6 +125,7 @@ export const brandAndVariantSchemas = {
       description: { type: "string", maxLength: 250, nullable: true },
       photo_data: { type: "string", nullable: true, description: "Optional replacement image data URL." },
       clear_photo: { type: "boolean", description: "When true, remove the existing photo." },
+      is_active: { type: "boolean", description: "When false, hide the variant from the consumer catalog." },
     },
   },
   VariantResponse: { type: "object", required: ["variant"], properties: { variant: ref("Variant") } },

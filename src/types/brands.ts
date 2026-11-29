@@ -19,6 +19,8 @@ export interface Brand {
   supplier: { id: string; name: string } | null;
   // Number of variants that belong to this brand.
   variant_count: number;
+  // When false, the brand is hidden from the consumer catalog.
+  is_active: boolean;
   // ISO date string when the brand was created.
   created_at: string;
   // ISO date string when the brand was last updated.
@@ -43,6 +45,8 @@ export interface UpdateBrandInput {
   name?: string;
   // UUID of the supplier that sells this brand.
   supplier_id?: string;
+  // When false, hide the brand from the consumer catalog.
+  is_active?: boolean;
 }
 
 export interface BrandResponse {

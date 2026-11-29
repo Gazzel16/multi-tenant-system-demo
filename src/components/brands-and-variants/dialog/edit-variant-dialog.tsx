@@ -80,6 +80,7 @@ function EditVariantFields({
   const busy = useRef(false);
   const [name, setName] = useState(variant.name);
   const [description, setDescription] = useState(variant.description ?? "");
+  const [active, setActive] = useState(variant.is_active);
   const [photoData, setPhotoData] = useState<string | null>(null);
   const [clearPhoto, setClearPhoto] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -99,6 +100,7 @@ function EditVariantFields({
         id: variant.id,
         name: name.trim(),
         description: description.trim() || null,
+        is_active: active,
         ...(photoData ? { photo_data: photoData } : clearPhoto ? { clear_photo: true } : {}),
       })).unwrap();
       toast.success(`${result.variant.name} was updated successfully.`);
@@ -112,38 +114,48 @@ function EditVariantFields({
 
   return (
     <form onSubmit={save} aria-busy={pending} className="space-y-5">
-      <fieldset disabled={pending} className="flex gap-4">
-        <VariantPhotoField
-          layout="column"
-          previewUrl={previewUrl}
-          disabled={pending}
-          onChange={(dataUrl) => {
-            setClearPhoto(false);
-            setPhotoData(dataUrl);
-          }}
-          onClear={() => {
-            setPhotoData(null);
-            setClearPhoto(true);
-          }}
-          onError={setError}
-        />
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <label className="space-y-2 text-sm font-medium">
-            Variant name
-            <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="Diesel" required maxLength={160} />
-          </label>
-          <label className="flex min-h-0 flex-1 flex-col space-y-2 text-sm font-medium">
-            Description (optional)
-            <textarea
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              placeholder="Short note about this variant"
-              maxLength={250}
-              rows={4}
-              className="min-h-[6.5rem] w-full flex-1 rounded-md border border-input bg-card px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
-            />
-          </label>
+      <fieldset disabled={pending} className="space-y-5">
+        <div className="flex gap-4">
+          <VariantPhotoField
+            layout="column"
+            previewUrl={previewUrl}
+            disabled={pending}
+            onChange={(dataUrl) => {
+              setClearPhoto(false);
+              setPhotoData(dataUrl);
+            }}
+            onClear={() => {
+              setPhotoData(null);
+              setClearPhoto(true);
+            }}
+            onError={setError}
+          />
+          <div className="flex min-w-0 flex-1 flex-col gap-4">
+            <label className="space-y-2 text-sm font-medium">
+              Variant name
+              <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="Diesel" required maxLength={160} />
+            </label>
+            <label className="flex min-h-0 flex-1 flex-col space-y-2 text-sm font-medium">
+              Description (optional)
+              <textarea
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                placeholder="Short note about this variant"
+                maxLength={250}
+                rows={4}
+                className="min-h-[6.5rem] w-full flex-1 rounded-md border border-input bg-card px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+              />
+            </label>
+          </div>
         </div>
+        <label className="space-y-2 text-sm font-medium">
+          Catalog status
+          <select value={active ? "active" : "inactive"} onChange={(event) => setActive(event.target.value === "active")} className="h-10 w-full rounded-md border bg-white px-3 text-sm">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </label>
+        <p className="text-xs text-muted-foreground">Inactive variants are hidden from the consumer product catalog.</p>
       </fieldset>
       {(error || mutationError) && <p role="alert" className="text-sm text-destructive">{error ?? mutationError?.message}</p>}
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end [&>*]:w-full sm:[&>*]:w-auto border-t pt-4">

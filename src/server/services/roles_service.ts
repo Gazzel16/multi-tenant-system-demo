@@ -49,10 +49,10 @@ export async function create_role(input: Required<CreateRoleInput>, repository =
   require_permission_scopes(input.permissions, input.permission_scopes);
   if (input.scope === "global" && input.company_id)
     throw new RoleError("invalid_input", "Global roles cannot belong to a company.");
-  if (input.slug === "super_admin")
+  if (input.slug === "super_admin" || input.slug === "consumer")
     throw new RoleError(
       "system_role",
-      "The super_admin role is managed by the application.",
+      "System roles are managed by the application.",
     );
   if (input.scope === "global" && input.is_default_role)
     throw new RoleError(

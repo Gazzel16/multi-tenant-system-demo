@@ -23,6 +23,14 @@ export async function seed_records(
       "The existing super_admin role must have global scope.",
     );
 
+  try {
+    await authRepository.ensure_consumer_role(database);
+  } catch {
+    throw new SeedError(
+      "The existing consumer role must have global scope.",
+    );
+  }
+
   for (const type of [
     { name: "New", key: "new" },
     { name: "Refill", key: "refill" },

@@ -56,6 +56,7 @@ function serialize_variant(
     name: record.name,
     description: record.description,
     photo_url: photo_public_url(record.photo_path),
+    is_active: record.is_active,
     created_at: record.created_at.toISOString(),
     updated_at: record.updated_at.toISOString(),
   };
@@ -178,6 +179,7 @@ export async function update_variant(
         ...(input.description !== undefined
           ? { description: input.description }
           : {}),
+        ...(input.is_active !== undefined ? { is_active: input.is_active } : {}),
         ...(input.clear_photo
           ? { photo_path: null, photo_mime: null }
           : input.photo_path !== undefined

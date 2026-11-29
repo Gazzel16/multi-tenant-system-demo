@@ -314,7 +314,23 @@ export async function assign_user(
   return user;
 }
 
-export type UserErrorCode = "invalid_input" | "invalid_session" | "invalid_credentials" | "account_not_provisioned" | "super_admin_required" | "logout_failed" | "company_required" | "assignments_unavailable" | "email_exists" | "invalid_account_details" | "auth_creation_failed" | "google_start_failed" | "google_exchange_failed" | "user_not_found";
+export type UserErrorCode =
+  | "invalid_input"
+  | "invalid_session"
+  | "invalid_credentials"
+  | "account_not_provisioned"
+  | "super_admin_required"
+  | "logout_failed"
+  | "company_required"
+  | "assignments_unavailable"
+  | "email_exists"
+  | "invalid_account_details"
+  | "auth_creation_failed"
+  | "google_start_failed"
+  | "google_exchange_failed"
+  | "google_email_unverified"
+  | "google_account_create_failed"
+  | "user_not_found";
 
 export class UserError extends Error {
   constructor(public code: UserErrorCode, message: string) { super(message); }

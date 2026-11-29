@@ -5,17 +5,23 @@ import Link from "next/link";
 import localFont from "next/font/local";
 import { usePathname } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ChevronRight, LogOut, X, FlameIcon } from "lucide-react";
+import { ChevronRight, LogOut, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { BrandLogo } from "@/components/auth/brand-logo";
 import { useRecordAccess } from "@/components/providers/access-provider";
-import { APP_PATHS } from "@/lib/auth/dashboard";
+import { APP_PATHS, homePathForRoles } from "@/lib/auth/dashboard";
 import {
   formatRoleLabel,
   listSidebarMenu,
   sideBarMenuItems,
   type SideBarAccess,
 } from "./sideBarMenuItems";
+
+const designer = localFont({
+  src: "../../../fonts/Designer.otf",
+  display: "swap",
+});
 
 type AppSideBarProps = SideBarAccess & {
   open?: boolean;
@@ -29,11 +35,6 @@ type SessionUser = {
   role: string | null;
   roleLabel: string | null;
 };
-
-const designer = localFont({
-  src: "../../../fonts/Designer.otf",
-  display: "swap",
-});
 
 const noop = () => {};
 
@@ -142,27 +143,32 @@ export default function AppSideBar({
     return () => desktop.removeEventListener("change", handleChange);
   }, [onClose]);
 
+  const homeHref = homePathForRoles(
+    sessionRole === "super_admin"
+      ? ["super_admin"]
+      : sessionRole
+        ? [sessionRole]
+        : [],
+  );
   const brand = (
     <Link
-      href={APP_PATHS.home}
+      href={homeHref}
       onClick={onClose}
       aria-label="System Demo home"
       className="flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="hidden size-11 shrink-0 items-center justify-center rounded-xl bg-[#02066F] lg:flex">
-        <FlameIcon className="size-6 text-white" aria-hidden="true" />
-      </span>
-      <span className="min-w-0 ">
+      <BrandLogo size="sidebar" markOnly />
+      <span className="min-w-0">
         <span
           className={cn(
             designer.className,
-            "block truncate text-xl font-bold tracking-tight text-black",
+            "block truncate text-xl font-semibold tracking-tight text-black",
           )}
         >
-          System <span className="text-[#02066F]">Demo</span>
+          System <span className="text-primary">Demo</span>
         </span>
         <span
-          className="block truncate text-[12px] text-gray-700 font-bold"
+          className="block truncate text-[12px] font-bold text-gray-700"
           title={formatRoleLabel(user?.roleLabel ?? role ?? user?.role)}
         >
           {formatRoleLabel(user?.roleLabel ?? role ?? user?.role)}
@@ -247,7 +253,7 @@ export default function AppSideBar({
       {(user?.name || user?.email) && (
         <div aria-label="Signed-in user" className="mb-2 min-w-0 pb-3">
           {user?.company && (
-            <p className="w-fit truncate px-3 text-xs font-bold border-[#02066F] bg-[#DCE7FF] text-[#02066F] rounded-md p-1 mb-2">{user.company}</p>
+            <p className="mb-2 w-fit truncate rounded-md border border-primary bg-primary/10 p-1 px-3 text-xs font-bold text-primary">{user.company}</p>
           )}
           {user.name && (
             <p title={user.name} className="truncate px-3 text-sm font-medium">

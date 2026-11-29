@@ -12,6 +12,8 @@ const authErrorStatus: Partial<Record<UserError["code"], number>> = {
   logout_failed: 400,
   google_start_failed: 502,
   google_exchange_failed: 401,
+  google_email_unverified: 403,
+  google_account_create_failed: 500,
 };
 
 // Authentication guards and Google handlers share the controller's HTTP translation.

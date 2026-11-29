@@ -1,37 +1,79 @@
+const sizes = {
+  default: {
+    mark: "size-16",
+    title: "text-[40px]",
+    demo: "mt-2 text-[17px]",
+  },
+  compact: {
+    mark: "size-14",
+    title: "text-[28px]",
+    demo: "mt-1 text-[13px]",
+  },
+  sidebar: {
+    mark: "size-10",
+    title: "text-[22px]",
+    demo: "mt-0.5 text-[11px]",
+  },
+} as const;
+
 export function BrandLogo({
   inverted = false,
   compact = false,
+  size,
+  markOnly = false,
 }: {
   inverted?: boolean;
   compact?: boolean;
+  size?: keyof typeof sizes;
+  markOnly?: boolean;
 }) {
+  const scale = sizes[size ?? (compact ? "compact" : "default")];
+
   return (
     <div
       aria-label="System Demo"
-      className={`flex items-center gap-3 ${inverted ? "text-white" : "text-[#02066F]"} ${compact ? "flex-row-reverse" : ""}`}
+      className={`flex min-w-0 items-center gap-3 ${inverted ? "text-white" : "text-primary"} ${compact && !size && !markOnly ? "flex-row-reverse" : ""}`}
     >
       <svg
         aria-hidden="true"
-        viewBox="0 0 48 72"
-        className={compact ? "h-16 w-11" : "h-20 w-14"}
+        viewBox="0 0 48 48"
+        className={`shrink-0 ${scale.mark}`}
       >
-        <path
+        <rect x="4" y="4" width="18" height="18" rx="4" fill="currentColor" />
+        <rect
+          x="26"
+          y="4"
+          width="18"
+          height="18"
+          rx="4"
           fill="currentColor"
-          d="M24 0C19 13 2 30 2 45c0 12 8 22 19 26-5-6-9-12-8-19 1-8 8-12 12-20 0 9 9 12 10 20 1 7-3 13-8 19 11-3 19-26C46 30 31 13 24 0Z"
+          opacity="0.55"
         />
+        <rect
+          x="4"
+          y="26"
+          width="18"
+          height="18"
+          rx="4"
+          fill="currentColor"
+          opacity="0.55"
+        />
+        <rect x="26" y="26" width="18" height="18" rx="4" fill="currentColor" />
       </svg>
-      <div className="flex flex-col">
-        <span
-          className={`${compact ? "text-[28px]" : "text-[40px]"} font-black leading-[0.95] tracking-[-0.045em]`}
-        >
-          System
-        </span>
-        <span
-          className={`${compact ? "mt-1 text-[13px]" : "mt-2 text-[17px]"} pl-1 font-medium tracking-[0.35em]`}
-        >
-          DEMO
-        </span>
-      </div>
+      {!markOnly && (
+        <div className="flex min-w-0 flex-col">
+          <span
+            className={`${scale.title} truncate font-black leading-[0.95] tracking-[-0.045em]`}
+          >
+            System
+          </span>
+          <span
+            className={`${scale.demo} pl-1 font-medium tracking-[0.35em]`}
+          >
+            DEMO
+          </span>
+        </div>
+      )}
     </div>
   );
 }

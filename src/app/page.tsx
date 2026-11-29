@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, Fuel } from "lucide-react";
+import { ArrowRight, Boxes } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export default function HomePage() {
   return (
     <main className="mx-auto max-w-5xl px-6 py-20">
-      <Fuel className="mb-6 size-12 text-primary" aria-hidden="true" />
+      <Boxes className="mb-6 size-12 text-primary" aria-hidden="true" />
       <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-muted-foreground">
         System Demo
       </p>

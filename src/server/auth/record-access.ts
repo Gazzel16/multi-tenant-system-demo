@@ -224,7 +224,7 @@ export const loadRecordAccess: RequestHandler = async (_req, res, next) => {
 };
 
 export function requirePermission(
-  resource: Resource | "materialRequests" | "materialRequestReceiving",
+  resource: Resource | "materialRequests" | "materialRequestReceiving" | "products",
   action: "view" | "add" | "edit" | "delete",
 ): RequestHandler {
   return (_req, res, next) => {

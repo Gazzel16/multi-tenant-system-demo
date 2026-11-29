@@ -11,7 +11,8 @@ import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AsyncStatus } from "@/components/common/async-status";
-import { APP_PATHS } from "@/lib/auth/dashboard";
+import { homePathForRoles } from "@/lib/auth/dashboard";
+import { google_auth_error_message } from "@/lib/auth/google-auth-errors";
 import { AccountAccessNotice } from "./account-access-notice";
 import { BrandLogo } from "./brand-logo";
 import { LoginBrandPanel } from "./login-brand-panel";
@@ -59,8 +60,8 @@ export function AuthForm({
   const displayError = showAccessNotice
     ? null
     : (error ??
-      (!callbackDismissed && hashError === "google_failed"
-        ? "Google sign-in did not complete. Please try again."
+      (!callbackDismissed && hashError
+        ? google_auth_error_message(hashError)
         : null));
   useEffect(() => {
     try {
@@ -103,7 +104,17 @@ export function AuthForm({
         } catch {
           /* Saving an email is optional and must not block authentication. */
         }
-        router.replace(APP_PATHS.home);
+        let path = "/dashboard";
+        try {
+          const session = await fetch("/api/auth/session", { credentials: "include" });
+          if (session.ok) {
+            const data = await session.json() as { global_roles?: string[] };
+            path = homePathForRoles(data.global_roles);
+          }
+        } catch {
+          /* Fall back to the staff dashboard when session lookup fails. */
+        }
+        router.replace(path);
         router.refresh();
       } else setMessage(body.message);
     } catch (error) {

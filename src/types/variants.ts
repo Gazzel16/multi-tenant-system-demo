@@ -28,6 +28,8 @@ export interface Variant {
   description: string | null;
   // Public URL for the optional variant photo under /uploads.
   photo_url: string | null;
+  // When false, the variant is hidden from the consumer catalog.
+  is_active: boolean;
   // ISO date string when the variant was created.
   created_at: string;
   // ISO date string when the variant was last updated.
@@ -60,6 +62,8 @@ export interface UpdateVariantInput {
   photo_data?: string | null;
   // When true, remove the existing photo.
   clear_photo?: boolean;
+  // When false, hide the variant from the consumer catalog.
+  is_active?: boolean;
 }
 
 export interface VariantResponse {

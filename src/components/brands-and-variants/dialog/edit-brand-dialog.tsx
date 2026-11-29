@@ -83,6 +83,7 @@ function EditBrandFields({
   const busy = useRef(false);
   const [name, setName] = useState(brand.name);
   const [supplierId, setSupplierId] = useState(brand.supplier_id ?? "");
+  const [active, setActive] = useState(brand.is_active);
   const suppliers = options.suppliers.filter((supplier) => !supplier.company_id || supplier.company_id === brand.company_id);
   const [error, setError] = useState<string | null>(null);
 
@@ -100,7 +101,7 @@ function EditBrandFields({
     busy.current = true;
     setError(null);
     try {
-      const result = await dispatch(updateBrand({ id: brand.id, name: name.trim(), supplier_id: supplierId })).unwrap();
+      const result = await dispatch(updateBrand({ id: brand.id, name: name.trim(), supplier_id: supplierId, is_active: active })).unwrap();
       toast.success(`${result.brand.name} was updated successfully.`);
       onSaved(result.brand);
     } catch (failure) {
@@ -126,6 +127,14 @@ function EditBrandFields({
             ))}
           </select>
         </label>
+        <label className="space-y-2 text-sm font-medium">
+          Catalog status
+          <select value={active ? "active" : "inactive"} onChange={(event) => setActive(event.target.value === "active")} className="h-10 w-full rounded-md border bg-white px-3 text-sm">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </label>
+        <p className="text-xs text-muted-foreground">Inactive brands are hidden from the consumer product catalog.</p>
       </fieldset>
       {(error || mutationError) && <p role="alert" className="text-sm text-destructive">{error ?? mutationError?.message}</p>}
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end [&>*]:w-full sm:[&>*]:w-auto border-t pt-4">

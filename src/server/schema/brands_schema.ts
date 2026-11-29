@@ -15,6 +15,7 @@ export interface BrandSummary {
   supplier_id: string | null;
   supplier: { id: string; name: string } | null;
   variant_count: number;
+  is_active: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -29,4 +30,5 @@ export interface UpdateBrandInput {
   id: string;
   name?: string;
   supplier_id?: string;
+  is_active?: boolean;
 }

@@ -224,6 +224,7 @@ export async function update_variant(
       id: input.id,
       ...(input.name !== undefined ? { name: input.name.trim() } : {}),
       ...(description !== undefined ? { description } : {}),
+      ...(input.is_active !== undefined ? { is_active: input.is_active } : {}),
       ...(clearPhoto
         ? { clear_photo: true }
         : photoPath
