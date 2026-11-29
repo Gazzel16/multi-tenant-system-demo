@@ -1,0 +1,2 @@
+-- RenameIndex
+ALTER INDEX "material_request_receiving_requesting_company_id_receipt_seq_ke" RENAME TO "material_request_receiving_requesting_company_id_receipt_se_key";

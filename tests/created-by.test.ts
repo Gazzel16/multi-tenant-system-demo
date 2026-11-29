@@ -25,7 +25,7 @@ test("create endpoints pass the authenticated creator to persistence", async () 
   const role = response();
   await create_role({ body: { name: "Manager" } } as Request, role.res, undefined, { ...roles, create_role: async (...args) => { creators.push(args[2]); return {} as RoleSummary; } });
   const user = response();
-  await create_user({ body: { name: "User", email: "test@example.com", password: "example-password" } } as Request, user.res, undefined, { ...users, create_user: async (...args) => { creators.push(args[3]); return {} as UserSummary; } });
+  await create_user({ body: { name: "User", email: "test@example.com", password: "example-password" } } as Request, user.res, undefined, { ...users, create_user: async (...args) => { creators.push(args[2]); return {} as UserSummary; } });
   assert.deepEqual(creators, [actor, actor, actor]);
   assert.deepEqual([company.state.status, role.state.status, user.state.status], [201, 201, 201]);
 });

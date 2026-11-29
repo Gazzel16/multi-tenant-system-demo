@@ -64,7 +64,7 @@ export function AuthForm({
         : null));
   useEffect(() => {
     try {
-      const rememberedEmail = localStorage.getItem("b1g-fuel.login-email");
+      const rememberedEmail = localStorage.getItem("system-demo.login-email");
       if (rememberedEmail && emailInput.current && !emailInput.current.value)
         emailInput.current.value = rememberedEmail;
     } catch {
@@ -96,10 +96,10 @@ export function AuthForm({
         try {
           if (form.get("remember_email"))
             localStorage.setItem(
-              "b1g-fuel.login-email",
+              "system-demo.login-email",
               String(form.get("email") ?? "").trim(),
             );
-          else localStorage.removeItem("b1g-fuel.login-email");
+          else localStorage.removeItem("system-demo.login-email");
         } catch {
           /* Saving an email is optional and must not block authentication. */
         }
@@ -147,7 +147,7 @@ export function AuthForm({
           <header className={styles.cardHeader}>
             <BrandLogo compact />
             <h1 id="login-title">Welcome back</h1>
-            <p>Sign in to your B1G Fuel workspace.</p>
+            <p>Sign in to your System Demo workspace.</p>
           </header>
           {showAccessNotice && <AccountAccessNotice />}
           <form onSubmit={submit} className={styles.form} aria-busy={pending}>

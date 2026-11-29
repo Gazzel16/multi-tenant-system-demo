@@ -9,7 +9,8 @@ import {
   USER_STATUS_OPTIONS,
   USER_ADDITIONAL_FILTERS,
 } from "@/utils/users-filters";
-import { createAdminClient } from "@/server/auth/admin";
+import { randomUUID } from "node:crypto";
+import { hash_password } from "@/server/auth/password";
 import * as usersRepository from "@/server/repositories/users_repository";
 import type { Pagination } from "@/server/lib/pagination";
 
@@ -170,7 +171,6 @@ export function parse_page_keys(value: unknown) {
 export async function create_user(
   input: CreateUserInput,
   repository = usersRepository,
-  admin = () => createAdminClient().auth.admin,
   createdBy?: string,
   actorPages: string[] = [],
   actorGrants: { permission: string; scope: string; companyId?: string | null }[] = [],
@@ -260,51 +260,15 @@ export async function create_user(
     );
   if (input.page_keys)
     allowed_staff_pages(actorPages, assignments.pageKeys, input.page_keys);
-  const client = admin();
-  const { data, error } = await client.createUser({
-    email: input.email,
-    password: input.password,
-    email_confirm: true,
-    user_metadata: { full_name: input.name },
-  });
-  if (error) {
-    if (["email_exists", "user_already_exists"].includes(error.code ?? ""))
-      throw new UserError(
-        "email_exists",
-        "An account with that email already exists.",
-      );
-    if (["weak_password", "validation_failed"].includes(error.code ?? ""))
-      throw new UserError(
-        "invalid_account_details",
-        "The account details do not meet the authentication requirements.",
-      );
+  if (typeof input.password !== "string" || input.password.length < 8) {
     throw new UserError(
-      "auth_creation_failed",
-      "Unable to create the authentication account.",
+      "invalid_account_details",
+      "The account details do not meet the authentication requirements.",
     );
   }
-  if (!data.user)
-    throw new UserError(
-      "auth_creation_failed",
-      "Unable to create the authentication account.",
-    );
-  try {
-    return await repository.create_user(data.user.id, input, createdBy);
-  } catch (error) {
-    try {
-      const cleanup = await client.deleteUser(data.user.id);
-      if (cleanup.error)
-        console.error("User creation cleanup failed", {
-          user_id: data.user.id,
-        });
-    } catch {
-      console.error("User creation cleanup failed", {
-        user_id: data.user.id,
-      });
-    }
-    // Controllers translate persistence errors after the service finishes compensation.
-    throw error;
-  }
+  const id = randomUUID();
+  const passwordHash = await hash_password(input.password);
+  return repository.create_user(id, input, createdBy, passwordHash);
 }
 
 /** Attach a user to a company and replace that membership's company roles. Shared role templates apply to any company. */

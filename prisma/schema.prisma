@@ -8,11 +8,12 @@ datasource db {
 }
 
 model user {
-  // Same UUID as the Supabase Auth account.
+  // Application account id (session subject). Passwords are stored hashed; Google matches by email.
   id             String         @id @db.Uuid
   name           String         @db.VarChar(250)
   created_by     String?        @db.Uuid
   email          String?        @unique
+  password_hash  String?
   created_at     DateTime       @default(now()) @db.Timestamptz(6)
   updated_at     DateTime       @updatedAt @db.Timestamptz(6)
   user_roles     user_role[]

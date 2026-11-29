@@ -14,6 +14,7 @@ export const authRepository = {
     authId: string,
     fullName: string,
     email: string,
+    passwordHash?: string,
   ) {
     return database.$transaction(async (tx) => {
       let role = await tx.roles.findUnique({
@@ -40,8 +41,18 @@ export const authRepository = {
       }
       await tx.user.upsert({
         where: { id: authId },
-        create: { id: authId, name: fullName, email },
-        update: { name: fullName, email },
+        create: {
+          id: authId,
+          name: fullName,
+          email,
+          password_hash: passwordHash,
+        },
+        // Reruns keep the existing password unless a hash is supplied for a missing one.
+        update: {
+          name: fullName,
+          email,
+          ...(passwordHash ? { password_hash: passwordHash } : {}),
+        },
       });
       await tx.user_role.upsert({
         where: { user_id_role_id: { user_id: authId, role_id: role.id } },
@@ -51,7 +62,7 @@ export const authRepository = {
       return true;
     });
   },
-  /** Find the database profile for an Auth user ID and return its ID, name and email. Return null when the account has no provisioned profile. */
+  /** Find the database profile for a session user ID and return its ID, name and email. Return null when the account has no provisioned profile. */
   get_user_profile(userId: string) {
     return getDatabase().user.findUnique({
       where: { id: userId },
@@ -64,6 +75,20 @@ export const authRepository = {
           orderBy: { company: { name: "asc" } },
         },
       },
+    });
+  },
+  /** Load credentials for password login by normalized email. */
+  get_user_credentials_by_email(email: string) {
+    return getDatabase().user.findUnique({
+      where: { email },
+      select: { id: true, name: true, email: true, password_hash: true },
+    });
+  },
+  /** Find a provisioned profile by email for Google sign-in linking. */
+  get_user_profile_by_email(email: string) {
+    return getDatabase().user.findUnique({
+      where: { email },
+      select: { id: true, name: true, email: true },
     });
   },
   /** Load the slugs of roles assigned directly to a user with global scope. Authorization uses these assignments to determine global access. */

@@ -27,7 +27,7 @@ export async function proxy(request: NextRequest) {
     } else {
       response = new NextResponse("Unable to verify your session. Please try again.", { status: 503 });
     }
-    // Forward refreshed/cleared Supabase cookies from Express to the browser.
+    // Forward refreshed/cleared session cookies from Express to the browser.
     for (const cookie of session.headers.getSetCookie()) response.headers.append("Set-Cookie", cookie);
     response.headers.set("Cache-Control", "private, no-store");
     return response;

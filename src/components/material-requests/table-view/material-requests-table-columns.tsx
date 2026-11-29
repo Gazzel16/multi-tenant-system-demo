@@ -28,7 +28,7 @@ export function materialRequestTotalQty(row: MaterialRequest) {
 export const MATERIAL_REQUEST_TABLE_COLUMNS: TableColumn<MaterialRequest>[] = [
   { id: "number", header: "Request number", sortField: "request_no", sortable: true, freezable: true, value: (row) => row.request_no ?? "Draft" },
   { id: "hub", header: "Requesting hub", sortField: "requesting_hub", sortable: true, freezable: true, cell: (row) => <div>{row.requesting_hub.name}<p className="text-xs text-muted-foreground">{row.requesting_company.name}</p></div> },
-  { id: "supplier", header: "Supplier", sortField: "supplying_company", sortable: true, freezable: true, value: (row) => row.supplying_company.name },
+  { id: "supplier", header: "Supplying company", sortField: "supplying_company", sortable: true, freezable: true, value: (row) => row.supplying_company.name },
   { id: "status", header: "Request Progress", sortField: "status", sortable: true, freezable: true, cell: (row) => <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${MATERIAL_REQUEST_PROGRESS_BADGE[row.status]}`}>{MATERIAL_REQUEST_PROGRESS_LABEL[row.status]}</span> },
   { id: "next_action", header: "Next action", freezable: true, value: materialRequestNextAction },
   { id: "skus", header: "Total SKUs", freezable: true, value: materialRequestSkuCount },

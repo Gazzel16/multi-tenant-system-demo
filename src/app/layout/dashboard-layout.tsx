@@ -40,7 +40,7 @@ export default function DashboardLayout({ children, pages = [PAGE_KEYS.home], pe
           </button>
           <div className="flex min-w-0 items-center justify-center">
             <span className={cn(designer.className, "block truncate text-xl font-bold tracking-tight text-black")}>
-              B1G <span className="text-primary">Fuel</span>
+              System <span className="text-primary">Demo</span>
             </span>
           </div>
         </header>

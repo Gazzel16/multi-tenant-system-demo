@@ -8,13 +8,13 @@ export default function HomePage() {
     <main className="mx-auto max-w-5xl px-6 py-20">
       <Fuel className="mb-6 size-12 text-primary" aria-hidden="true" />
       <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-        B1G Fuel
+        System Demo
       </p>
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
         Your operations start here.
       </h1>
       <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-        Sign in to access B1G Fuel. Your workspace keeps your data private and
+        Sign in to access System Demo. Your workspace keeps your data private and
         ready for your team’s next step.
       </p>
       <div className="mt-8 flex flex-wrap gap-3">

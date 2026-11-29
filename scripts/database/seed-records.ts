@@ -3,9 +3,25 @@ import { authRepository } from "../../src/server/repositories/auth_repository";
 
 export class SeedError extends Error {}
 
-export async function seed_records(database: Database, authId: string, fullName: string, email: string) {
-  if (!await authRepository.seed_super_admin(database, authId, fullName, email))
-    throw new SeedError("The existing super_admin role must have global scope.");
+export async function seed_records(
+  database: Database,
+  authId: string,
+  fullName: string,
+  email: string,
+  passwordHash?: string,
+) {
+  if (
+    !(await authRepository.seed_super_admin(
+      database,
+      authId,
+      fullName,
+      email,
+      passwordHash,
+    ))
+  )
+    throw new SeedError(
+      "The existing super_admin role must have global scope.",
+    );
 
   for (const type of [
     { name: "New", key: "new" },

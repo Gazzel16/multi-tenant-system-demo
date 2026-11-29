@@ -19,7 +19,7 @@ test("monthly number allocation stays unique under concurrent database transacti
   const code = `T${randomUUID().replaceAll("-", "").slice(0, 10).toUpperCase()}`;
   try {
     await database.company.create({ data: { id: companyId, name: "Temporary numbering concurrency fixture", code } });
-    const numbers = await Promise.all(Array.from({ length: 8 }, () => database.$transaction((tx) => allocate_request_number(companyId, "B1G Fuel Distribution", new Date("2026-10-01T00:00:00Z"), tx))));
+    const numbers = await Promise.all(Array.from({ length: 8 }, () => database.$transaction((tx) => allocate_request_number(companyId, "System Demo Distribution", new Date("2026-10-01T00:00:00Z"), tx))));
     assert.equal(new Set(numbers).size, 8);
     assert.deepEqual(numbers.map((number) => Number(number.split("-").at(-1))).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8]);
   } finally {
@@ -45,7 +45,7 @@ test("material requests enforce companies and hub assignments, allocate numbers 
       const supplierId = randomUUID();
       const outsiderId = randomUUID();
       await tx.user.create({ data: { id: actor, name: "Request creator" } });
-      await tx.company.createMany({ data: [{ id: requesterId, name: "B1G Fuel Distribution" }, { id: supplierId, name: "Warehouse company" }, { id: outsiderId, name: "Unlinked company" }] });
+      await tx.company.createMany({ data: [{ id: requesterId, name: "System Demo Distribution" }, { id: supplierId, name: "Warehouse company" }, { id: outsiderId, name: "Unlinked company" }] });
       const hub = await tx.facility.create({ data: { company_id: requesterId, type: "hub", name: "Manila Hub" } });
       const otherHub = await tx.facility.create({ data: { company_id: requesterId, type: "hub", name: "Unassigned hub" } });
       const warehouse = await tx.facility.create({ data: { company_id: supplierId, type: "warehouse", name: "Central warehouse" } });
@@ -93,7 +93,7 @@ test("material requests enforce companies and hub assignments, allocate numbers 
       assert.equal((await tx.material_request_counter.count({ where: { company_id: requesterId } })), 0);
       await tx.company_supply_relationship.update({ where: { id: link.id }, data: { is_active: true } });
       const submitted = await service.action_material_request({ id: draft.id, action: "submit" }, requester);
-      assert.match(submitted.request_no!, /^MR-BFD-\d{6}-0000001$/);
+      assert.match(submitted.request_no!, /^MR-SDD-\d{6}-0000001$/);
       assert.equal(submitted.status, "submitted");
       assert.equal((await service.list_by_id_material_request(draft.id, requester)).permissions.cancel, false);
       assert.equal((await service.list_material_request("", "submitted", pagination, requester)).requests[0].permissions.cancel, false);
@@ -145,7 +145,7 @@ test("material requests enforce companies and hub assignments, allocate numbers 
       const partial = await service.receive_material_request({ id: draft.id, lines: [{ material_request_item_id: approved.items[0].id, qty: "2.500" }] }, requester);
       assert.equal(partial.status, "partially_received");
       assert.equal(Number(partial.items[0].received_qty), 2.5);
-      assert.match(partial.receiving_no!, /^RRMR-BFD-\d{6}-0000001$/);
+      assert.match(partial.receiving_no!, /^RRMR-SDD-\d{6}-0000001$/);
       assert.equal(partial.events.at(-1)?.kind, "receipt_posted");
       assert.equal(partial.events.at(-1)?.material_request_receiving_id !== null, true);
       assert.equal((await tx.inventory.findUnique({ where: { facility_id_product_id: { facility_id: hub.id, product_id: product.id } } }))?.qty.toString(), "2.5");
@@ -156,7 +156,7 @@ test("material requests enforce companies and hub assignments, allocate numbers 
       const posted = await service.receive_material_request({ id: draft.id, lines: [{ material_request_item_id: approved.items[0].id, qty: "10" }] }, requester);
       assert.equal(posted.status, "received");
       assert.equal(Number(posted.items[0].received_qty), 12.5);
-      assert.match(posted.receiving_no!, /^RRMR-BFD-\d{6}-0000002$/);
+      assert.match(posted.receiving_no!, /^RRMR-SDD-\d{6}-0000002$/);
       assert.equal((await tx.inventory.findUnique({ where: { facility_id_product_id: { facility_id: warehouse.id, product_id: product.id } } }))?.qty.toString(), "0");
       assert.equal((await tx.inventory.findUnique({ where: { facility_id_product_id: { facility_id: hub.id, product_id: product.id } } }))?.qty.toString(), "12.5");
       assert.equal((await service.list_by_id_material_request(draft.id, requester)).permissions.receive, false);
@@ -183,15 +183,15 @@ test("material requests enforce companies and hub assignments, allocate numbers 
       const cancelled = await service.action_material_request({ id: cancelledDraft.id, action: "cancel" }, requester);
       assert.equal(cancelled.status, "cancelled");
       assert.equal(cancelled.request_no, null);
-      await tx.company.update({ where: { id: outsiderId }, data: { name: "B1G Freight Depot" } });
+      await tx.company.update({ where: { id: outsiderId }, data: { name: "System Demo Depot" } });
       const matchingHub = await tx.facility.create({ data: { company_id: outsiderId, type: "hub", name: "Matching initials hub" } });
       await tx.company_supply_relationship.create({ data: { requesting_company_id: outsiderId, supplying_company_id: supplierId, created_by: actor } });
       const admin: RecordAccess = { userId: actor, superAdmin: true, companyIds: [], pages: [], grants: [] };
       const matchingDraft = await service.create_material_request({ ...input, requesting_hub_id: matchingHub.id }, admin);
       const matchingSubmitted = await service.action_material_request({ id: matchingDraft.id, action: "submit" }, admin);
       assert.equal(matchingSubmitted.request_no, submitted.request_no);
-      const beforeBoundary = await allocate_request_number(requesterId, "B1G Fuel Distribution", new Date("2026-10-31T15:59:59Z"), tx);
-      const afterBoundary = await allocate_request_number(requesterId, "B1G Fuel Distribution", new Date("2026-10-31T16:00:00Z"), tx);
+      const beforeBoundary = await allocate_request_number(requesterId, "System Demo Distribution", new Date("2026-10-31T15:59:59Z"), tx);
+      const afterBoundary = await allocate_request_number(requesterId, "System Demo Distribution", new Date("2026-10-31T16:00:00Z"), tx);
       assert.match(beforeBoundary, /-202610-/);
       assert.match(afterBoundary, /-202611-0000001$/);
       const countBeforeSubmit = await tx.material_request.count({ where: { requesting_company_id: requesterId } });
@@ -201,7 +201,7 @@ test("material requests enforce companies and hub assignments, allocate numbers 
       assert.equal(await tx.material_request.count({ where: { requesting_company_id: requesterId } }), countBeforeSubmit);
       const directSubmitted = await service.create_material_request({ ...input, submit: true }, requester);
       assert.equal(directSubmitted.status, "submitted");
-      assert.match(directSubmitted.request_no!, /^MR-BFD-\d{6}-\d{7}$/);
+      assert.match(directSubmitted.request_no!, /^MR-SDD-\d{6}-\d{7}$/);
       assert.ok(directSubmitted.submitted_at);
       assert.deepEqual(directSubmitted.events.map((event) => event.kind), ["created", "submitted"]);
       assert.equal((await service.list_by_id_material_request(directSubmitted.id, supplier)).permissions.review, true);

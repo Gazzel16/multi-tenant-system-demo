@@ -105,11 +105,11 @@ test("a posted receipt number counts per company", () => {
 });
 
 test("a purchase order number uses company initials", () => {
-  assert.equal(purchase_order_code("B1G FUEL WAREHOUSE"), "BFW");
+  assert.equal(purchase_order_code("SYSTEM DEMO WAREHOUSE"), "SDW");
   assert.equal(purchase_order_code("Warehouse"), "WAR");
   assert.equal(
-    purchase_order_number("B1G FUEL WAREHOUSE", new Date("2026-10-16T16:00:00.000Z"), 1),
-    "PO-BFW-202610-0000001",
+    purchase_order_number("SYSTEM DEMO WAREHOUSE", new Date("2026-10-16T16:00:00.000Z"), 1),
+    "PO-SDW-202610-0000001",
   );
 });
 

@@ -4,8 +4,8 @@ import { ToastProvider } from "@/components/providers/toast-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "B1G Fuel", template: "%s | B1G Fuel" },
-  description: "B1G Fuel management application",
+  title: { default: "System Demo", template: "%s | System Demo" },
+  description: "System Demo management application",
 };
 
 export default function RootLayout({

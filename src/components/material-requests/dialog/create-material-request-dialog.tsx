@@ -139,7 +139,7 @@ export function CreateMaterialRequestDialog({
                 setItems([]);
               }}
             >
-              <option value="">Select supplier</option>
+              <option value="">Select supplying company</option>
               {choices?.suppliers.map((supplier) => (
                 <option key={supplier.id} value={supplier.id}>
                   {supplier.name}
@@ -161,8 +161,8 @@ export function CreateMaterialRequestDialog({
           )}
           {choices && hubId && !choices.suppliers.length && (
             <p className="text-sm text-muted-foreground">
-              No active supplier links. Ask Super Admin to configure supply
-              links for this company.
+              No active company supply links for this hub&apos;s company. Ask
+              Super Admin to link a supplying company under Company supply.
             </p>
           )}
           <label className="block space-y-2 text-sm">

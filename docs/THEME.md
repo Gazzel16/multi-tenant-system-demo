@@ -1,6 +1,6 @@
-# B1G Fuel theme
+# System Demo theme
 
-The B1G Fuel theme uses **white (`#FFFFFF`)** and **navy (`#02066F`)** as its main colors. White provides the page and surface backgrounds; navy identifies the brand, primary actions, links and selected states.
+The System Demo theme uses **white (`#FFFFFF`)** and **navy (`#02066F`)** as its main colors. White provides the page and surface backgrounds; navy identifies the brand, primary actions, links and selected states.
 
 This guide records the intended theme. Some existing styles still use older colors; the adoption checklist below tracks the remaining updates.
 

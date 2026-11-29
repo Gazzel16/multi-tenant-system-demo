@@ -7,12 +7,12 @@ flowchart LR
   UI[React feature components] --> Redux[Redux slices and thunks]
   Redux -->|fetch /api with cookies| Next[Next.js same-origin proxy]
   Next --> Express[Express resource routes]
-  Express --> Auth[Verified Supabase session]
+  Express --> Auth[Verified session cookie]
   Auth --> Controller[Controllers]
   Controller --> Service[Services: business conditions]
   Service --> Repository[Repositories]
   Repository --> Prisma[Prisma ORM and pg pool]
-  Prisma --> DB[(Supabase Postgres)]
+  Prisma --> DB[(Postgres)]
 ```
 
 ## Layers
@@ -32,7 +32,7 @@ flowchart LR
 | Database client | `src/server/lib/database.ts` | Lazy Prisma singleton with pg pool |
 | Database schema | `prisma/schema.prisma`, `prisma/migrations/` | Prisma models and committed SQL, including custom constraints and RLS |
 | Migrations / seed | `prisma/`, `scripts/database/` | Prisma migrations and Prisma seed orchestration through the auth repository |
-| Authentication | `src/server/auth/` | Cookie adapter and verified Supabase user |
+| Authentication | `src/server/auth/` | Session cookies, password hashing, and Google OAuth |
 
 Do not add Next.js API handlers for business resources. Do not import backend modules into React components or Redux. Express files cannot use Next.js `server-only`; ESLint checks the frontend boundary. Redux providers create a store per mounted application, rather than sharing a singleton across server requests.
 
@@ -63,7 +63,7 @@ Prisma manages queries and migrations. Prisma Client is generated from the model
 
 At scaffold verification on 2026-10-05, `npm audit --omit=dev` reported no runtime advisories. The full audit reported five high-severity development-tool entries arising from the `braces` dependency chain in Next.js's ESLint plugin. The registry's current `braces` release had no patch; the suggested forced fix would downgrade the Next.js lint configuration to version 14. Keep track of the upstream fix rather than forcing that incompatible downgrade.
 
-Lint, typecheck, and the Next.js production build passed. A production smoke check returned 200 for all application pages, proxied health, and proxied OpenAPI. Real login and future persisted resources require configured Supabase credentials and an applied database migration; they have not been verified against an external database.
+Lint, typecheck, and the Next.js production build passed. A production smoke check returned 200 for all application pages, proxied health, and proxied OpenAPI. Real login and persisted resources require a running Postgres database, `SESSION_SECRET`, and applied migrations.
 
 See [Security](SECURITY.md), [Folder structure](FOLDER_STRUCTURE.md), and [Setup](../README.md).
 

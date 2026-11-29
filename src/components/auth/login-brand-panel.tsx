@@ -22,7 +22,7 @@ const features = [
 
 export function LoginBrandPanel() {
   return (
-    <aside className={styles.brandPanel} aria-label="B1G Fuel workspace">
+    <aside className={styles.brandPanel} aria-label="System Demo workspace">
       <svg
         className={styles.brandArtwork}
         viewBox="0 0 900 900"

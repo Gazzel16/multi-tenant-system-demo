@@ -28,7 +28,7 @@ const jsonBody = (schema: object) => ({
 export const openapi = {
   openapi: "3.0.3",
   info: {
-    title: "B1G Fuel API",
+    title: "System Demo API",
     version: "0.1.0",
     description: "Express API accessed through the Next.js /api proxy.",
   },
@@ -57,9 +57,9 @@ export const openapi = {
       session: {
         type: "apiKey",
         in: "cookie",
-        name: "supabase-session",
+        name: "app_session",
         description:
-          "Sign in through /api/auth/login to set the project-specific Supabase session cookies. This name is illustrative; Swagger sends actual browser cookies.",
+          "Sign in through /api/auth/login to set the signed session cookie. Swagger sends actual browser cookies.",
       },
     },
     schemas: {
@@ -421,13 +421,13 @@ export const openapi = {
         tags: ["Auth"],
         summary: "Finish Google login",
         description:
-          "Browser callback from Supabase. Requires the verifier cookie from initiation and a valid PKCE code. Only existing admin-provisioned profiles can enter the app. Do not call this manually to start login.",
+          "Browser callback from Google. Requires the OAuth state/verifier cookies from initiation and a valid PKCE code. Only existing admin-provisioned profiles can enter the app. Do not call this manually to start login.",
         parameters: [
           {
             name: "code",
             in: "query",
             schema: { type: "string" },
-            description: "Single-use code supplied by Supabase.",
+            description: "Single-use authorization code supplied by Google.",
           },
           {
             name: "error",

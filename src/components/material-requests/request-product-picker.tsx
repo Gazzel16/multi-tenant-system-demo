@@ -56,11 +56,11 @@ export function RequestProductPicker({
   const data = current ? state.data : null;
   return (
     <section className="min-w-0 space-y-3 rounded-lg border p-4">
-      <h3 className="font-medium">Supplier products</h3>
+      <h3 className="font-medium">Supplying company products</h3>
       <div className="flex gap-2">
         <Input
           className="min-w-0 flex-1"
-          aria-label="Search supplier products"
+          aria-label="Search supplying company products"
           placeholder="Search brand or variant"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}

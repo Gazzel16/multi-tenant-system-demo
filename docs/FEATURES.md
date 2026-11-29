@@ -1,6 +1,6 @@
 # Project features
 
-Product basis for B1G Fuel, aligned with the **B1G Fuel System** feature list (Super Admin, core roles, and system modules). Implementation detail for warehouse purchasing, receiving, locations, and turnover lives in [Warehouse inventory](WAREHOUSE_INVENTORY.md).
+Product basis for System Demo, aligned with the **System Demo** feature list (Super Admin, core roles, and system modules). Implementation detail for warehouse purchasing, receiving, locations, and turnover lives in [Warehouse inventory](WAREHOUSE_INVENTORY.md).
 
 PayMongo for client checkout is **TBD**; until a gateway is final, use manual payment recording and proof where the design needs it (see warehouse supplier payments and client payment sections below).
 
@@ -19,7 +19,7 @@ PayMongo for client checkout is **TBD**; until a gateway is final, use manual pa
 | Term in this product | Meaning |
 | --- | --- |
 | Supplier purchase order | Warehouse buys from a supplier → then goods receive into warehouse stock |
-| Client purchase order / order | Client (or agent/sales) buys from B1G → PayMongo / payment flow later |
+| Client purchase order / order | Client (or agent/sales) buys from System Demo → PayMongo / payment flow later |
 | Location | Warehouse or hub site under a company |
 | Role | RBAC permissions; not a physical site |
 

@@ -14,7 +14,7 @@ import type { MeasurementSummary } from "@/types/measurements";
 
 const measurement: MeasurementSummary = {
   id: "30000000-0000-4000-8000-000000000001", company_id: "30000000-0000-4000-8000-000000000002",
-  company: { id: "30000000-0000-4000-8000-000000000002", name: "B1G Fuel" },
+  company: { id: "30000000-0000-4000-8000-000000000002", name: "System Demo" },
   created_by: "creator", created_by_name: "Ada", name: "Dimensions",
   created_at: "2026-10-14T00:00:00Z", updated_at: "2026-10-14T00:00:00Z",
   units: [{ id: "unit-cm", key: "cm", name: "Centimeter", symbol: "cm" }],
@@ -115,7 +115,7 @@ test("measurement forms collect a name and units, and ask for a company only whe
   several.dispatch(getMeasurementOption.fulfilled({ companies: [{ id: measurement.company_id ?? "", name: measurement.company?.name ?? "" }, { id: "30000000-0000-4000-8000-000000000003", name: "Other Fuel" }] }, "options", undefined));
   const choice = renderToStaticMarkup(<Provider store={several}><ToastProvider><CreateMeasurementFields onSaved={() => {}} onCancel={() => {}} /></ToastProvider></Provider>);
   assert.match(choice, /Select a company/);
-  assert.match(choice, /B1G Fuel/);
+  assert.match(choice, /System Demo/);
   const edit = renderToStaticMarkup(<Provider store={store}><ToastProvider><EditMeasurementFields measurement={measurement} onSaved={() => {}} onCancel={() => {}} /></ToastProvider></Provider>);
   assert.match(edit, /value="Centimeter"/);
   assert.match(edit, /value="cm"/);

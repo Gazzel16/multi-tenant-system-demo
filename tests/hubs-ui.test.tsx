@@ -89,7 +89,7 @@ test("a partial staff assignment failure reports completed IDs and leaves the re
 const hub: HubSummary = {
   id: "30000000-0000-4000-8000-000000000001",
   company_id: "30000000-0000-4000-8000-000000000002",
-  company: { id: "30000000-0000-4000-8000-000000000002", name: "B1G Fuel" },
+  company: { id: "30000000-0000-4000-8000-000000000002", name: "System Demo" },
   type: "hub", name: "North Hub", address: "North road", is_active: true,
   created_by: "creator", created_by_name: "Ada", staff_count: 1, assigned_user_ids: ["agent"],
   created_at: "2026-10-18T00:00:00Z", updated_at: "2026-10-18T00:00:00Z",
@@ -248,7 +248,7 @@ test("create/edit forms show company ownership, editable status, and retryable f
   store.dispatch(getHubOption.fulfilled({ companies: [hub.company] }, "options", undefined));
   const render = (children: React.ReactNode) => renderToStaticMarkup(<Provider store={store}><ToastProvider>{children}</ToastProvider></Provider>);
   const create = render(<CreateHubFields onSaved={() => {}} onCancel={() => {}} />);
-  assert.match(create, /B1G Fuel/);
+  assert.match(create, /System Demo/);
   assert.match(create, /Hub name/);
   assert.match(create, /Address/);
   assert.match(create, /Create hub/);
@@ -268,7 +268,7 @@ test("table, cards, and details show the same hub facts", () => {
   const cards = renderToStaticMarkup(<HubsCards hubs={[hub]} {...callbacks} />);
   const details = renderToStaticMarkup(<HubDetails hub={hub} />);
   for (const html of [table, cards]) {
-    for (const value of ["North Hub", "B1G Fuel", "North road", "Ada", "Active"]) assert.ok(html.includes(value));
+    for (const value of ["North Hub", "System Demo", "North road", "Ada", "Active"]) assert.ok(html.includes(value));
   }
   assert.match(details, /Assigned staff/);
   assert.match(cards, /View hub/);

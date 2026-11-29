@@ -3,16 +3,15 @@
 The original folder conventions are preserved with Express routes replacing `src/app/api`.
 
 ```text
-b1g-fuel/
+system-demo/
   docs/                     Architecture, folder, and security guides
   prisma/
     schema.prisma           Models for Prisma Client and migrations
     migrations/             Original committed SQL migration history
-    seed.ts                 Supabase account and global super-admin assignment
+    seed.ts                 Super-admin profile and global role assignment
   scripts/database/
     seed-records.ts         Seed orchestration through the Prisma auth repository
   public/                   Static assets
-  supabase/config.toml      Local Supabase configuration
   src/
     app/                    Next.js App Router pages and root layout
       dashboard/page.tsx     Empty authenticated landing page
@@ -35,7 +34,7 @@ b1g-fuel/
     server/                 Express backend; never imported by the frontend
       index.ts              Node.js service entry
       app.ts                Shared middleware, root router mount and error handling
-      auth/                 Supabase cookie adapter and session middleware
+      auth/                 Session cookies, password helpers, and auth middleware
       routes/               index.ts mounts health, OpenAPI, resources and 404 fallback
       controllers/          {entity}_controller.ts; async operation handlers matching services
       services/             {entity}_service.ts; business conditions and workflows
@@ -57,7 +56,7 @@ b1g-fuel/
 
 Use plural resource folders, `{entity}_controller.ts`, `{entity}_service.ts`, `{entity}_repository.ts`, and `{entity}-slice.ts`. Feature UI lives under its resource folder. A route page only renders that folder's `list.tsx`; the list passes rows to the table view and card view. See [pages and views](PAGE_VIEWS.md). Create and edit dialogs are separate files with the form inside the dialog; see [dialog structure](DIALOG_STRUCTURE.md). New catalog controllers are five handlers with the error handling inside each function; see [simple catalog controllers](BACKEND_STRUCTURE.md#simple-catalog-controllers). Rate limiters live in routes. Keep business conditions in services, controllers out of `lib`, database access out of components, and generated code out of commits. See [backend structure](BACKEND_STRUCTURE.md) for the request flow and [code conventions](CODE_CONVENTIONS.md) for singular snake_case backend function names.
 
-The Supabase Auth client lives under `server/auth` because Express owns authentication. No browser Supabase client is necessary: login and logout use the same-origin API and HttpOnly cookies.
+Express owns authentication under `server/auth`. Login and logout use the same-origin API and HttpOnly session cookies; there is no browser auth client.
 
 Add shadcn components with `npx shadcn@latest add <component>`. Shared primitives live in `src/components/ui`, separate from feature components. Temporary operational folders, seed scripts, CI pipelines, and deployment manifests can be added when the project needs them.
 

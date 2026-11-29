@@ -1,12 +1,12 @@
 # Warehouse inventory
 
-Design basis for Central Warehouse **supplier** purchasing, receiving, stock, facility assignment, turnover, and supplier payments. The full B1G Fuel System feature list (Super Admin, Sales Manager, Agent, Client, inventory balance reports, CRM, client orders, PayMongo checkout, etc.) lives in [FEATURES.md](FEATURES.md). This document is the agreed how-to for the near-term warehouse stock path only.
+Design basis for Central Warehouse **supplier** purchasing, receiving, stock, facility assignment, turnover, and supplier payments. The full System Demo feature list (Super Admin, Sales Manager, Agent, Client, inventory balance reports, CRM, client orders, PayMongo checkout, etc.) lives in [FEATURES.md](FEATURES.md). This document is the agreed how-to for the near-term warehouse stock path only.
 
 **Naming:** A *supplier purchase order* (this doc) is warehouse buying from a supplier. A *client purchase order* in FEATURES.md is a sales order from a client and is out of scope here.
 
 ## System context
 
-B1G Fuel moves butane-related stock through a **company**, into a **warehouse facility**, and later out to **hub** facilities.
+System Demo moves butane-related stock through a **company**, into a **warehouse facility**, and later out to **hub** facilities.
 
 | Concept | Role |
 | --- | --- |
@@ -331,7 +331,7 @@ Covered as Later / TBD in [FEATURES.md](FEATURES.md), including:
 
 ## Related docs
 
-- [FEATURES.md](FEATURES.md) — full system feature map and statuses (from B1G Fuel System attachment)
+- [FEATURES.md](FEATURES.md) — full system feature map and statuses
 - [DATA_MODEL.md](DATA_MODEL.md) — users, roles, companies
 - [BACKEND_STRUCTURE.md](BACKEND_STRUCTURE.md) — simple catalog controllers for new modules
 - Suppliers, brands, and measurements already exist as catalogs the supplier PO and product layers will reuse

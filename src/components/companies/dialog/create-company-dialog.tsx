@@ -42,7 +42,7 @@ export function CreateCompanyDialog({
         <DialogHeader>
           <DialogTitle>Create a company</DialogTitle>
           <DialogDescription>
-            Add a company. The warehouse name and address only create a warehouse facility for that company. They are not fields on the company record.
+            Add a company. If this company will supply stock to other companies, you can also create its warehouse facility here. The warehouse fields are not stored on the company record itself.
           </DialogDescription>
         </DialogHeader>
         <CreateCompanyFields onCancel={onClose} onSaved={onSaved} />
@@ -102,12 +102,12 @@ function CreateCompanyFields({
   return (
     <form onSubmit={saveCompany} className="space-y-5" aria-busy={pending}>
       <label className="block space-y-2 text-sm font-medium">Company code
-        <Input name="code" placeholder="BFW" maxLength={16} pattern="[A-Za-z][A-Za-z0-9]{1,15}" disabled={pending} />
+        <Input name="code" placeholder="SDW" maxLength={16} pattern="[A-Za-z][A-Za-z0-9]{1,15}" disabled={pending} />
         <span className="block text-xs text-muted-foreground">Unique code used in material request numbers. Required before submitting requests.</span>
       </label>
       <label className="block space-y-2 text-sm font-medium">
         Company name <span className="text-destructive">*</span>
-        <Input name="name" maxLength={160} required placeholder="B1G Fuel Manila" disabled={pending} />
+        <Input name="name" maxLength={160} required placeholder="System Demo Manila" disabled={pending} />
       </label>
       <p className="text-xs text-muted-foreground">
         Use the name your team recognizes. Memberships can be assigned when creating users.
@@ -125,9 +125,9 @@ function CreateCompanyFields({
             }}
           />
           <span>
-            Does this company need a warehouse?
+            Use this as a supplying warehouse company?
             <span className="mt-1 block text-xs font-normal text-muted-foreground">
-              Check this only when this company needs a warehouse. It adds a warehouse facility. The company itself stays the company record.
+              Check this when other companies will request stock from this company. It creates a warehouse facility under this company so it can be linked through Company supply.
             </span>
           </span>
         </label>
@@ -135,7 +135,7 @@ function CreateCompanyFields({
           <fieldset className="space-y-4 rounded-lg border p-4">
             <legend className="px-1 text-sm font-medium">Warehouse facility</legend>
             <p className="text-xs text-muted-foreground">
-              Saved as a facility with type warehouse, linked to this company.
+              Saved as a facility with type warehouse, linked to this supplying company.
             </p>
             <label className="block space-y-2 text-sm font-medium">
               Warehouse name <span className="text-destructive">*</span>

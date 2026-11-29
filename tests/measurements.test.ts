@@ -144,11 +144,11 @@ test("company options use measurement creation grants without requiring companie
   const filters: unknown[] = [];
   state.fuelDatabase = { database: { company: { findMany: async (args: { where: unknown }) => {
     filters.push(args.where);
-    return [{ id: company, name: "B1G Fuel" }];
+    return [{ id: company, name: "System Demo" }];
   } } } as unknown as Database };
   try {
     const options = await get_measurement_options(access);
-    assert.equal(options.companies[0].name, "B1G Fuel");
+    assert.equal(options.companies[0].name, "System Demo");
     await get_measurement_options({ ...access, grants: [] });
     await get_measurement_options({ ...access, superAdmin: true });
     assert.deepEqual(filters, [{ id: { in: [company] } }, { id: { in: [] } }, {}]);

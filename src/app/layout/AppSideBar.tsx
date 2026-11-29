@@ -146,7 +146,7 @@ export default function AppSideBar({
     <Link
       href={APP_PATHS.home}
       onClick={onClose}
-      aria-label="B1G Fuel home"
+      aria-label="System Demo home"
       className="flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="hidden size-11 shrink-0 items-center justify-center rounded-xl bg-[#02066F] lg:flex">
@@ -159,7 +159,7 @@ export default function AppSideBar({
             "block truncate text-xl font-bold tracking-tight text-black",
           )}
         >
-          B1G <span className="text-[#02066F]">Fuel</span>
+          System <span className="text-[#02066F]">Demo</span>
         </span>
         <span
           className="block truncate text-[12px] text-gray-700 font-bold"

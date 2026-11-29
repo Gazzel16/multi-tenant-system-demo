@@ -37,7 +37,7 @@ Authentication middleware delegates access conditions to `authService`, manages 
 
 Origin/CORS middleware lives in the existing `src/server/security/middleware.ts`. `getAppOrigin` validates the shared browser origin; `createOriginMiddleware` handles CORS, preflights and mutation-origin checks. The Google controller imports that same helper for redirects. Server binding (`API_HOST`, `API_PORT`, `listen`) stays in `index.ts` because it is startup configuration rather than request middleware.
 
-Token verification lives in `src/server/security/jwt.ts` as `verifyUserToken`. Authentication and Google services call it before applying profile/access conditions. Supabase remains responsible for issuing/signing JWTs; token verification remains separate from database authorization.
+Token verification lives in `src/server/security/jwt.ts` as `verifyUserToken`. It verifies the signed `app_session` cookie before profile/access conditions run. Session signing uses `SESSION_SECRET`; token verification remains separate from database authorization.
 
 Endpoint registration belongs in `src/server/routes/index.ts`: health, OpenAPI, resource-router mounts and the final 404 fallback. `app.ts` installs shared middleware, mounts `routesRouter`, and installs the error handler. New resource routes are registered in the routes index.
 
@@ -62,7 +62,7 @@ Repository and service helpers use descriptive snake_case: `serialize_role`, `ge
 
 `usersRepository.assignable_user(input)` reads the existing email account, selected company, and available company-role count before creation. It performs eligibility lookups and does not write assignments. The user service checks those results before provisioning the account.
 
-Types and classes use PascalCase. Resource repositories and the Users/Roles services expose named async functions. Namespace imports may use names such as `usersRepository` or `roleService`. Frontend Redux exports use camelCase, such as `createUser`; components access the backend through HTTP. React components use PascalCase and hooks use `use...`. Imported infrastructure helpers and external APIs retain their prescribed names, including Prisma `select`/`insert` and Supabase `createUser`/`signInWithOAuth`.
+Types and classes use PascalCase. Resource repositories and the Users/Roles services expose named async functions. Namespace imports may use names such as `usersRepository` or `roleService`. Frontend Redux exports use camelCase, such as `createUser`; components access the backend through HTTP. React components use PascalCase and hooks use `use...`. Imported infrastructure helpers and external APIs retain their prescribed names, including Prisma `select`/`insert`.
 
 ESLint enforces snake_case for named functions and object methods in the three backend directories, with additional checks for arrow-function handlers.
 

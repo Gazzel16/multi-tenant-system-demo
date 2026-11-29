@@ -17,10 +17,10 @@ const name = {
   type: "string",
   minLength: 1,
   maxLength: 160,
-  example: "B1G Fuel Manila",
+  example: "System Demo Manila",
 };
 const id = { type: "string", format: "uuid" };
-const code = { type: "string", pattern: "^[A-Z][A-Z0-9]{1,15}$", example: "BFW", description: "Optional unique company code. Material request numbers use company name initials automatically." };
+const code = { type: "string", pattern: "^[A-Z][A-Z0-9]{1,15}$", example: "SDW", description: "Optional unique company code. Material request numbers use company name initials automatically." };
 export const companySchemas = {
   Company: {
     type: "object",

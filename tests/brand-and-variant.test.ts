@@ -83,7 +83,7 @@ test("brand and variant thunks call the catalog API", async () => {
   const original = globalThis.fetch;
   const calls: { url: string; init?: RequestInit }[] = [];
   const brandRecord = {
-    id: brand, company_id: company, company: { id: company, name: "B1G Fuel" }, created_by: "creator", created_by_name: "Ada",
+    id: brand, company_id: company, company: { id: company, name: "System Demo" }, created_by: "creator", created_by_name: "Ada",
     name: "Shell", variant_count: 0, created_at: "2026-10-14T00:00:00Z", updated_at: "2026-10-14T00:00:00Z",
   };
   globalThis.fetch = async (url, init) => {

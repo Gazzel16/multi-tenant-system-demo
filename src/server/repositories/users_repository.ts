@@ -174,14 +174,20 @@ export async function list_by_id_user(
   return user ? (await serialize_users([user], client))[0] : null;
 }
 
-/** Create the user profile using the Auth account ID, optionally creating a company membership and company role assignments in the same transaction. Return the saved user summary. */
-export async function create_user(id: string, input: CreateUserInput, createdBy?: string) {
+/** Create the user profile with a hashed password, optionally creating a company membership and company role assignments in the same transaction. Return the saved user summary. */
+export async function create_user(
+  id: string,
+  input: CreateUserInput,
+  createdBy?: string,
+  passwordHash?: string,
+) {
   return getDatabase().$transaction(async (tx) => {
     const user = await tx.user.create({
       data: {
         id,
         name: input.name,
         email: input.email,
+        password_hash: passwordHash,
         created_by: createdBy,
         ...(input.company_id !== undefined
           ? {
@@ -237,7 +243,7 @@ export async function update_user(
   return (await serialize_users([user], client))[0];
 }
 
-/** Delete the user profile by ID; database cascades remove its role and company assignments. This query does not delete the separate Supabase Auth account. */
+/** Delete the user profile by ID; database cascades remove its role and company assignments. */
 export async function delete_user(
   id: string,
   client: DatabaseExecutor = getDatabase(),

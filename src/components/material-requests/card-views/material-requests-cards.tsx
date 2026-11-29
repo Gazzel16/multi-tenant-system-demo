@@ -24,7 +24,7 @@ export function MaterialRequestsCards(props: MaterialRequestActionProps & { rows
       <p className="text-sm text-muted-foreground">{materialRequestNextAction(row)}</p>
       <dl className="mt-4 space-y-3 text-sm">
         <div><dt className="text-muted-foreground">Requesting company / hub</dt><dd className="break-words">{row.requesting_company.name} / {row.requesting_hub.name}</dd></div>
-        <div><dt className="text-muted-foreground">Supplier</dt><dd className="break-words">{row.supplying_company.name}</dd></div>
+        <div><dt className="text-muted-foreground">Supplying company</dt><dd className="break-words">{row.supplying_company.name}</dd></div>
         <div><dt className="text-muted-foreground">Total SKUs</dt><dd>{materialRequestSkuCount(row)}</dd></div>
         <div><dt className="text-muted-foreground">Total Qty</dt><dd>{materialRequestTotalQty(row)}</dd></div>
         <div><dt className="text-muted-foreground">Reviewed by</dt><dd>{materialRequestReviewer(row)}</dd></div>

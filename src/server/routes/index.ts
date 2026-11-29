@@ -20,7 +20,7 @@ import { inventoryRouter } from "./inventory";
 export const routesRouter = Router();
 
 routesRouter.get("/api/health", (_req, res) =>
-  res.json({ status: "ok", service: "b1g-fuel-api" }),
+  res.json({ status: "ok", service: "system-demo-api" }),
 );
 routesRouter.get("/api/openapi", (_req, res) => res.json(openapi));
 routesRouter.use("/api/auth", authRouter);

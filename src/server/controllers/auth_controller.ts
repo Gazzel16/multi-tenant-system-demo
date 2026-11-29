@@ -1,5 +1,4 @@
 import type { RequestHandler, Response } from "express";
-import { createAuthClient } from "@/server/auth/supabase";
 import { clearAuthSession } from "@/server/auth/clear-session";
 import { authService } from "@/server/services/auth_service";
 import { UserError } from "@/server/services/users_service";
@@ -27,34 +26,52 @@ export function respond_auth_error(error: unknown, res: Response) {
 
 export const get_user_session: RequestHandler = async (_req, res) => {
   try {
-    res.status(200).json(await authService.get_user_session(res.locals.user, res.locals.profile));
+    res
+      .status(200)
+      .json(
+        await authService.get_user_session(res.locals.user, res.locals.profile),
+      );
   } catch (error) {
     respond_auth_error(error, res);
   }
 };
 export const login_user: RequestHandler = async (req, res) => {
-  let auth: ReturnType<typeof createAuthClient>["auth"] | undefined;
   try {
     const input = validate_login_user(req.body);
-    auth = createAuthClient(req, res).auth;
-    res.status(200).json(await authService.login_user(auth, input));
+    res.status(200).json(await authService.login_user(res, input));
   } catch (error) {
-    if (auth && !(error instanceof UserError && error.code === "invalid_credentials"))
-      await clearAuthSession(req, res, auth);
+    if (!(error instanceof UserError && error.code === "invalid_credentials")) {
+      clearAuthSession(res);
+    }
     respond_auth_error(error, res);
   }
 };
-export const logout_user: RequestHandler = async (req, res) => {
+export const logout_user: RequestHandler = async (_req, res) => {
   try {
-    res.status(200).json(await authService.logout_user(createAuthClient(req, res).auth));
+    res.status(200).json(await authService.logout_user(res));
   } catch (error) {
     respond_auth_error(error, res);
   }
 };
 
 export function validate_login_user(body: unknown) {
-  if (!body || typeof body !== "object" || Array.isArray(body)) throw new UserError("invalid_input", "Provide a valid email and a password of at least 8 characters.");
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    throw new UserError(
+      "invalid_input",
+      "Provide a valid email and a password of at least 8 characters.",
+    );
+  }
   const { email, password } = body as Record<string, unknown>;
-  if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || typeof password !== "string" || password.length < 8) throw new UserError("invalid_input", "Provide a valid email and a password of at least 8 characters.");
+  if (
+    typeof email !== "string" ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+    typeof password !== "string" ||
+    password.length < 8
+  ) {
+    throw new UserError(
+      "invalid_input",
+      "Provide a valid email and a password of at least 8 characters.",
+    );
+  }
   return { email: email.trim(), password };
 }

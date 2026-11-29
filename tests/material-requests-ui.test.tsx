@@ -19,7 +19,7 @@ import { createQuickFilterState } from "@/utils/quick-filter";
 import { list_material_request as listMaterialRequestController } from "@/server/controllers/material_requests_controller";
 
 test("material request row actions show review choices only with permission and pass the selected request", () => {
-  const row = { id: "request", request_no: "MR-BFD-202610-0000001", status: "submitted", created_at: "2026-10-25T00:00:00Z", requesting_hub: { name: "Manila hub" }, requesting_company: { name: "B1G Fuel Distribution" }, supplying_company: { name: "Supplier" }, permissions: { edit: false, submit: false, cancel: false, review: true }, items: [{ requested_qty: "10", unit_label: "L" }, { requested_qty: "2.500", unit_label: "L" }] } as MaterialRequest;
+  const row = { id: "request", request_no: "MR-SDD-202610-0000001", status: "submitted", created_at: "2026-10-25T00:00:00Z", requesting_hub: { name: "Manila hub" }, requesting_company: { name: "System Demo Distribution" }, supplying_company: { name: "Supplier" }, permissions: { edit: false, submit: false, cancel: false, review: true }, items: [{ requested_qty: "10", unit_label: "L" }, { requested_qty: "2.500", unit_label: "L" }] } as MaterialRequest;
   const selected: string[] = [];
   function view(record: MaterialRequest) { assert.equal(record, row); selected.push("view"); }
   function approve(record: MaterialRequest) { assert.equal(record, row); selected.push("approve"); }
@@ -29,22 +29,22 @@ test("material request row actions show review choices only with permission and 
   function dispatchRequest(record: MaterialRequest) { assert.equal(record, row); selected.push("dispatch"); }
   const table = MaterialRequestsTableView({ rows: [row], loading: false, onView: view, onApprove: approve, onReject: reject, onDispatch: dispatchRequest, onReceive: receive, onTimeline: timeline });
   const html = renderToStaticMarkup(table);
-  assert.match(html, /aria-label="Actions for MR-BFD-202610-0000001"/);
+  assert.match(html, /aria-label="Actions for MR-SDD-202610-0000001"/);
   assert.match(html, />Approve<\/button>/);
   assert.match(html, />Reject<\/button>/);
   assert.match(html, /text-emerald-600/);
   assert.match(html, /text-rose-600/);
   assert.doesNotMatch(html, />View<\/button>|>Timeline<\/button>/);
-  for (const header of ["Request number", "Requesting hub", "Supplier", "Request Progress", "Next action", "Total SKUs", "Total Qty", "Reviewed by", "Created at"]) assert.ok(html.includes(`aria-label="${header} column options"`));
+  for (const header of ["Request number", "Requesting hub", "Supplying company", "Request Progress", "Next action", "Total SKUs", "Total Qty", "Reviewed by", "Created at"]) assert.ok(html.includes(`aria-label="${header} column options"`));
   assert.match(html, /Pending/);
   assert.match(html, /Awaiting approval/);
   assert.match(html, />2</);
   assert.match(html, /12\.5/);
   assert.doesNotMatch(html, /12\.5 L/);
   const cards = renderToStaticMarkup(<MaterialRequestsCards rows={[row]} onView={view} onApprove={approve} onReject={reject} onDispatch={dispatchRequest} onReceive={receive} onTimeline={timeline} />);
-  assert.match(cards, /MR-BFD-202610-0000001/);
+  assert.match(cards, /MR-SDD-202610-0000001/);
   assert.match(cards, /Awaiting review/);
-  assert.match(cards, /Actions for MR-BFD-202610-0000001/);
+  assert.match(cards, /Actions for MR-SDD-202610-0000001/);
   assert.match(cards, />Approve<\/button>/);
   assert.match(cards, />Reject<\/button>/);
   assert.match(cards, /Total SKUs/);
@@ -137,18 +137,18 @@ test("request numbers use company initials and count per company and Manila mont
     return { last_value };
   } } } as unknown as DatabaseExecutor;
   const october = new Date("2026-10-31T15:59:59Z");
-  assert.equal(await allocate_request_number("requester", "B1G Fuel Distribution", october, tx), "MR-BFD-202610-0000001");
-  assert.equal(await allocate_request_number("requester", "B1G Fuel Distribution", october, tx), "MR-BFD-202610-0000002");
-  assert.equal(await allocate_request_number("other", "B1G Fuel Distribution", october, tx), "MR-BFD-202610-0000001");
-  assert.equal(await allocate_request_number("requester", "B1G Fuel Distribution", new Date("2026-10-31T16:00:00Z"), tx), "MR-BFD-202611-0000001");
+  assert.equal(await allocate_request_number("requester", "System Demo Distribution", october, tx), "MR-SDD-202610-0000001");
+  assert.equal(await allocate_request_number("requester", "System Demo Distribution", october, tx), "MR-SDD-202610-0000002");
+  assert.equal(await allocate_request_number("other", "System Demo Distribution", october, tx), "MR-SDD-202610-0000001");
+  assert.equal(await allocate_request_number("requester", "System Demo Distribution", new Date("2026-10-31T16:00:00Z"), tx), "MR-SDD-202611-0000001");
   assert.equal(await allocate_request_number("single", "  Fuel  ", october, tx), "MR-F-202610-0000001");
-  assert.equal(await allocate_request_number("punctuation", "B1G-Fuel & Distribution", october, tx), "MR-BFD-202610-0000001");
+  assert.equal(await allocate_request_number("punctuation", "System-Demo & Distribution", october, tx), "MR-SDD-202610-0000001");
 });
 
 test("Reviewed by shows the approval or rejection actor and stays empty before review", () => {
   const row = {
-    id: "request", request_no: "MR-BFD-202610-0000001", status: "approved", created_at: "2026-10-25T00:00:00Z",
-    requesting_hub: { name: "Manila hub" }, requesting_company: { name: "B1G Fuel Distribution" }, supplying_company: { name: "Supplier" },
+    id: "request", request_no: "MR-SDD-202610-0000001", status: "approved", created_at: "2026-10-25T00:00:00Z",
+    requesting_hub: { name: "Manila hub" }, requesting_company: { name: "System Demo Distribution" }, supplying_company: { name: "Supplier" },
     events: [
       { id: "created", kind: "created", to_status: "draft", created_by_name: "Request creator" },
       { id: "reviewed", kind: "approved", to_status: "approved", created_by_name: "Approval reviewer" },
@@ -198,9 +198,9 @@ test("create sends draft or submit intent in one authenticated request", async (
 
 test("material request previews show details and materials without the separate timeline", () => {
   const record = {
-    id: "request", request_no: "MR-BFD-202610-0000001", status: "submitted",
+    id: "request", request_no: "MR-SDD-202610-0000001", status: "submitted",
     created_at: "2026-10-25T00:00:00Z", created_by_name: "Request creator", submitted_at: "2026-10-25T01:00:00Z", needed_at: "2026-10-26T00:00:00Z",
-    requesting_company: { id: "company", name: "B1G Fuel Distribution" }, requesting_hub: { id: "hub", name: "Manila hub" },
+    requesting_company: { id: "company", name: "System Demo Distribution" }, requesting_hub: { id: "hub", name: "Manila hub" },
     supplying_company: { id: "supplier", name: "Supplying company" }, supplying_warehouse: null, notes: "Deliver before noon",
     items: [{ id: "item", product_id: "product", unit_id: "unit", product_label: "Premium fuel", unit_label: "L", requested_qty: "12.5", approved_qty: null }],
     events: [{ id: "event", kind: "submitted", from_status: "draft", to_status: "submitted", note: "Urgent delivery", created_by: "actor", created_by_name: "Reviewer", created_at: "2026-10-25T01:00:00Z" }],
@@ -311,7 +311,7 @@ test("Redux sends authenticated action requests, rejects duplicate writes, prese
     assert.equal(store.getState().materialRequests.mutation.error?.status, 400);
     const query = { page: 1 };
     store.dispatch(listMaterialRequest.pending("before-write", query));
-    globalThis.fetch = async () => new Response(JSON.stringify({ request: { id: "request", request_no: "MR-BFW-202610-0000001" } }));
+    globalThis.fetch = async () => new Response(JSON.stringify({ request: { id: "request", request_no: "MR-SDD-202610-0000001" } }));
     await store.dispatch(actionMaterialRequest(input)).unwrap();
     store.dispatch(listMaterialRequest.fulfilled({ requests: [{} as MaterialRequest], total: 1, page: 1, page_size: 10 }, "before-write", query));
     assert.equal(store.getState().materialRequests.list.data, null);

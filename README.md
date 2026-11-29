@@ -1,6 +1,6 @@
-# B1G Fuel
+# System Demo
 
-Next.js App Router frontend with a separate Express 5 API on Node.js. TypeScript, Redux Toolkit, Tailwind CSS, shadcn/ui components, Lucide React, Prisma ORM for repository queries, migrations, and seeding, and Supabase Auth/Postgres are configured.
+Next.js App Router frontend with a separate Express 5 API on Node.js. TypeScript, Redux Toolkit, Tailwind CSS, shadcn/ui components, Lucide React, Prisma ORM for repository queries, migrations, and seeding, and Postgres with cookie-based app auth.
 
 ## Setup
 
@@ -11,9 +11,7 @@ npm install
 cp .env.example .env
 ```
 
-Set `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to your Supabase project values. The public key variable accepts an anon/publishable key. `SUPABASE_SECRET_KEY` is backend-only and used by the super-admin seed and protected user creation, never by browser code. Express reads `.env` via dotenv and Next.js reads it automatically.
-
-For local Supabase, install Docker and the Supabase CLI, then run `supabase start` from this directory. The local ports are configured in `supabase/config.toml`; copy the displayed connection URL and anon key into `.env`. Local auth emails appear at http://127.0.0.1:56324. You can also use Supabase Cloud instead.
+Set `DATABASE_URL` to your Postgres connection string and `SESSION_SECRET` to a long random value (32+ characters). Optional Google login uses `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Express reads `.env` via dotenv and Next.js reads it automatically.
 
 ```sh
 npm run db:deploy
@@ -24,11 +22,11 @@ Open http://localhost:3000. Express listens on http://127.0.0.1:4000. `/api/*` r
 
 For local development, `API_ORIGIN`, `API_HOST`, `API_PORT`, and `APP_ORIGIN` are optional: the code defaults to `http://127.0.0.1:4000`, `127.0.0.1`, `4000`, and `http://localhost:3000` respectively. Business API routers belong in `src/server/routes/`; no `src/app/api` folder is needed for this Express setup.
 
-Sign in with an admin-provisioned account using its app password or Continue with Google. Public registration is disabled locally; provision matching Auth accounts and database profiles through the seed or protected users API. Restart local Supabase after configuring Google credentials; see the Google login guide below. For a hosted Supabase project, disable new user signups in its authentication settings as well. `/docs` serves Swagger UI and `/api/openapi` serves the spec. `/api/health` reports API liveness; it does not verify database connectivity.
+Sign in with an admin-provisioned account using its app password or Continue with Google. Public registration is disabled; provision profiles through the seed or protected users API. See the Google login guide for OAuth redirect URIs. `/docs` serves Swagger UI and `/api/openapi` serves the spec. `/api/health` reports API liveness; it does not verify database connectivity.
 
 ## Seed the first super-admin
 
-Add `SUPABASE_SECRET_KEY`, `SEED_SUPER_ADMIN_EMAIL`, and `SEED_SUPER_ADMIN_PASSWORD` to your local `.env` using `.env.example` as the template. Use a privileged `sb_secret_...` key (or legacy service-role key) from the same Supabase project as `DATABASE_URL` and the Auth URL. Do not prefix the secret or password with `NEXT_PUBLIC_`.
+Add `SESSION_SECRET`, `SEED_SUPER_ADMIN_EMAIL`, and `SEED_SUPER_ADMIN_PASSWORD` to your local `.env` using `.env.example` as the template. Do not prefix the secret or password with `NEXT_PUBLIC_`.
 
 ```sh
 npm run db:deploy
@@ -36,11 +34,9 @@ npm run db:seed
 npm run dev
 ```
 
-The seed creates an email-confirmed Supabase Auth account, a matching database profile, the global/system `super_admin` role, and its `user_role` assignment. It does not require a company membership or expose public registration. Reruns reuse an existing confirmed account without resetting its password and upsert the database records without duplicate assignments. Set `SEED_SUPER_ADMIN_FULL_NAME` to save the name in both the database profile and Auth metadata; leaving it blank uses `Super Admin`. The sidebar displays this name above the email and Logout button. If an account already exists, use its existing password to log in. A database failure after Auth creation is recoverable by rerunning the seed; Auth creation is outside the Prisma transaction.
+The seed creates a database profile with a hashed password, the global/system `super_admin` role, and its `user_role` assignment. It does not require a company membership or expose public registration. Reruns reuse an existing account without resetting its password and upsert the database records without duplicate assignments. Set `SEED_SUPER_ADMIN_FULL_NAME` to save the profile name; leaving it blank uses `Super Admin`. The sidebar displays this name above the email and Logout button. If an account already exists, use its existing password to log in.
 
-Keep `[auth].enable_signup = false` and `[auth.email].enable_signup = true` in local Supabase configuration: the first blocks registration, while the second keeps the email provider available for sign-in. Restart this project's Supabase stack after changing Auth settings.
-
-Open `/login` and enter the seed credentials. Successful login redirects to `/dashboard`, which intentionally has no content yet. Its Next.js proxy verifies the session through Express before allowing access and forwards refreshed session cookies to the browser. Missing sessions redirect to `/login`; unavailable authentication returns 503. The dashboard has a fixed sidebar on desktop; super-admins see all registered pages including Users, Roles and Companies and a compact mobile header with a menu button that opens the sidebar. Its content area scrolls independently. The page is available to authenticated users; future administrative actions must separately enforce the global role.
+Open `/login` and enter the seed credentials. Successful login redirects to `/dashboard`. Its Next.js proxy verifies the session through Express before allowing access and forwards session cookies to the browser. Missing sessions redirect to `/login`; unavailable authentication returns 503. The dashboard has a fixed sidebar on desktop; super-admins see all registered pages including Users, Roles and Companies and a compact mobile header with a menu button that opens the sidebar. Its content area scrolls independently. The page is available to authenticated users; future administrative actions must separately enforce the global role.
 
 ## Commands
 

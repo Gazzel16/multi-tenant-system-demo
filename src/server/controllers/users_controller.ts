@@ -445,7 +445,7 @@ if (
     permissions: staffPermissions?.permissions,
     permission_scopes: staffPermissions?.permission_scopes,
   };
-    res.status(201).json({ user: await service.create_user(input, undefined, undefined, res.locals.user?.id, res.locals.access?.pages ?? [], res.locals.access?.grants ?? []) });
+    res.status(201).json({ user: await service.create_user(input, undefined, res.locals.user?.id, res.locals.access?.pages ?? [], res.locals.access?.grants ?? []) });
   } catch (error) {
     if (error instanceof PaginationError) {
       res.status(400).json({ error: error.message });
