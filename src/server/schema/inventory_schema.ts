@@ -1,7 +1,7 @@
 export const INVENTORY_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const INVENTORY_SORT_FIELDS = ["id", "company", "facility", "brand", "variant", "product_type", "qty", "updated_at"] as const;
 export const STOCK_MOVEMENT_SORT_FIELDS = ["id", "created_at", "qty", "direction", "type"] as const;
-export const INVENTORY_BRAND_SORT_FIELDS = ["brand", "skus", "stock", "movement"] as const;
+export const INVENTORY_BRAND_SORT_FIELDS = ["brand", "skus", "stock"] as const;
 export const INVENTORY_HISTORY_SORT_FIELDS = ["created_at", "qty", "direction", "balance_after"] as const;
 
 export interface InventoryRecord {
@@ -11,7 +11,7 @@ export interface InventoryRecord {
   product: {
     id: string;
     brand: { id: string; name: string };
-    variant: { id: string; name: string };
+    variant: { id: string; name: string; photo_url: string | null };
     product_type: { id: string; name: string };
     base_unit: { id: string; name: string; symbol: string };
   };

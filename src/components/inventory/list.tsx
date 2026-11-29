@@ -55,11 +55,11 @@ export default function InventoryList() {
   const loading = state.brands.loading || (!data && !state.brands.error);
   const pagination = paginationFromApi(data ?? { page, page_size: pageSize, total: 0 });
   return <div className="space-y-6">
-    <header><p className="text-sm text-muted-foreground">Inventory</p><h1 className="mt-1 flex items-center gap-2 text-2xl font-semibold"><Boxes className="size-7 text-primary" aria-hidden="true" />Stock overview</h1><p className="mt-2 text-sm text-muted-foreground">Current stock by brand. Expand a brand to see variants and their facilities.</p></header>
+    <header><p className="text-sm text-muted-foreground">Inventory</p><h1 className="mt-1 flex items-center gap-2 text-2xl font-semibold"><Boxes className="size-7 text-primary" aria-hidden="true" />Stock overview</h1><p className="mt-2 text-sm text-muted-foreground">Current stock by brand. Expand a brand to see each variant once, with stock by location.</p></header>
     <SearchFilterBar search={search} onSearch={(value) => { setSearch(value); setPage(1); }} filters={filters} onFiltersChange={(value) => { setFilters(value); setPage(1); }}
       fields={choices.fields} statusOptions={choices.statusOptions} additionalFilters={choices.additionalFilters} loading={loading} maxLength={160}
       placeholder="Search brand or variant" searchLabel="Search inventory" filterLabels={{ date: "Movement date", status: "Stock status" }} />
-    <p className="text-xs text-muted-foreground">Stock movement uses the selected dates. Available stock is current; different units are shown separately.</p>
+    <p className="text-xs text-muted-foreground">Available stock is current. Different units are shown separately. Open History on a variant for stock movements.</p>
     {state.filters.error && <p role="alert" className="text-sm text-destructive">{state.filters.error.message} <button className="underline" onClick={() => setRevision((value) => value + 1)}>Retry filters</button></p>}
     {state.brands.error ? <div className="space-y-3"><AsyncStatus loading={false} error={state.brands.error.message} /><Button variant="outline" onClick={() => setRevision((value) => value + 1)}>Try again</Button></div>
       : <InventoryTableView brands={data?.brands ?? []} loading={loading} sorting={sorting} onSortingChange={(value) => { setSorting(value); setPage(1); }} />}

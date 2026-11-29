@@ -237,16 +237,20 @@ model brand {
 }
 
 model variant {
-  id         String   @id @default(uuid()) @db.Uuid
-  brand_id   String   @db.Uuid
-  company_id String?  @db.Uuid
-  created_by String?  @db.Uuid
-  name       String   @db.VarChar(160)
-  created_at DateTime @default(now()) @db.Timestamptz(6)
-  updated_at DateTime @updatedAt @db.Timestamptz(6)
-  brand      brand     @relation(fields: [brand_id], references: [id], onDelete: Restrict)
-  company    company?  @relation(fields: [company_id], references: [id], onDelete: Restrict)
-  products   product[]
+  id          String   @id @default(uuid()) @db.Uuid
+  brand_id    String   @db.Uuid
+  company_id  String?  @db.Uuid
+  created_by  String?  @db.Uuid
+  name        String   @db.VarChar(160)
+  description String?  @db.VarChar(250)
+  // Relative path under uploads/, e.g. variants/<id>.jpg. Swap storage later without changing this shape.
+  photo_path  String?  @db.VarChar(500)
+  photo_mime  String?  @db.VarChar(80)
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime @updatedAt @db.Timestamptz(6)
+  brand       brand    @relation(fields: [brand_id], references: [id], onDelete: Restrict)
+  company     company? @relation(fields: [company_id], references: [id], onDelete: Restrict)
+  products    product[]
 
   @@unique([brand_id, company_id, name])
   @@index([created_by])

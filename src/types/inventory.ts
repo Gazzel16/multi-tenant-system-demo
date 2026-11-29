@@ -5,7 +5,7 @@ export interface InventoryRecord {
   product: {
     id: string;
     brand: { id: string; name: string };
-    variant: { id: string; name: string };
+    variant: { id: string; name: string; photo_url: string | null };
     product_type: { id: string; name: string };
     base_unit: { id: string; name: string; symbol: string };
   };

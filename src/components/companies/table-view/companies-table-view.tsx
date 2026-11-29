@@ -126,7 +126,7 @@ export function CompaniesTableView(props: Props) {
         columns={columns}
         actions={[
           {
-            id: "supply-links", label: "Supply links", icon: <Link2 />,
+            id: "supply-links", label: "Link to warehouse", icon: <Link2 />,
             hidden: () => !access?.superAdmin || !props.onSupplyLinks,
             onSelect: (company) => props.onSupplyLinks?.(company),
           },

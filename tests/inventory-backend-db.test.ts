@@ -227,13 +227,11 @@ test("inventory backend posts stock atomically and scopes reads by facility", { 
       await receiving.post_receiving(thirdReceipt.id, admin);
       const matching = createQuickFilterState({ status: "all", additional: { facility_type: "all" } });
       matching.conditions = [otherBrand, thirdBrand].map((row) => ({ id: row.id, field: "brand", value: row.id }));
-      for (const field of ["stock", "movement"]) {
-        const largest = await inventory.list_inventory_brand(firstPage, "", matching, access(supplierCompany.id), { field, direction: "desc" });
-        assert.equal(largest.total, 2);
-        assert.equal(largest.brands[0].id, thirdBrand.id);
-        const smallest = await inventory.list_inventory_brand(firstPage, "", matching, access(supplierCompany.id), { field, direction: "asc" });
-        assert.equal(smallest.brands[0].id, otherBrand.id);
-      }
+      const largest = await inventory.list_inventory_brand(firstPage, "", matching, access(supplierCompany.id), { field: "stock", direction: "desc" });
+      assert.equal(largest.total, 2);
+      assert.equal(largest.brands[0].id, thirdBrand.id);
+      const smallest = await inventory.list_inventory_brand(firstPage, "", matching, access(supplierCompany.id), { field: "stock", direction: "asc" });
+      assert.equal(smallest.brands[0].id, otherBrand.id);
     });
 
     await t.test("brands controller accepts the inventory page's default filter request", async () => {

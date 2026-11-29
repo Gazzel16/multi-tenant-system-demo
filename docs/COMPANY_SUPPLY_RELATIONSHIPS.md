@@ -19,7 +19,7 @@ Company memberships and location ownership remain independent. Establishing a re
 
 ## Implementation boundary
 
-The Prisma model, migration, Express API, Redux state, Swagger documentation, and Companies dialog are implemented. In Companies, open a company's actions menu and choose **Supply links**. **Suppliers** links that company to suppliers; **Requesting companies** links requesters to that company. Both the company picker and existing links support search and pagination. Existing links show their status, creator, and creation date, with activation/deactivation controls.
+The Prisma model, migration, Express API, Redux state, Swagger documentation, and Companies dialog are implemented. In Companies, open a company's actions menu and choose **Link to warehouse**. **Warehouse suppliers** lists the warehouse supplier companies that the selected company can request materials from; **Requesting companies** lists the companies that can request materials from the selected warehouse company. Both the company picker and existing links support search and pagination. Existing links show their status, creator, and creation date, with activation/deactivation controls.
 
 All setup endpoints require the global Super Admin role, enforced by route middleware and service guards. Company permissions alone do not grant access. The server captures `created_by` from the session and preserves the company pair and creator on status changes. Inactive links remain excluded from the picker; reactivate the existing link instead. There is no deletion endpoint.
 

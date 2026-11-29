@@ -60,14 +60,14 @@ export function CompanySupplyLinksDialog({ company, onClose }: { company: Compan
     busy.current = true;
     try {
       await dispatch(updateCompanySupply({ id: link.id, is_active: active })).unwrap();
-      toast.success(active ? "Supply link activated." : "Supply link deactivated.");
+      toast.success(active ? "Warehouse link activated." : "Warehouse link deactivated.");
       setConfirming(null);
       setRevision((value) => value + 1);
     } catch (failure) { toast.error(toastErrorMessage(failure, "Could not update the supply link.")); }
     finally { busy.current = false; }
   }
   const columns: TableColumn<CompanySupplyRelationship>[] = [
-    { id: "company", header: direction === "requesting" ? "Supplier" : "Requesting company", value: (link) => direction === "requesting" ? link.supplying_company.name : link.requesting_company.name, className: "font-medium" },
+    { id: "company", header: direction === "requesting" ? "Warehouse supplier" : "Requesting company", value: (link) => direction === "requesting" ? link.supplying_company.name : link.requesting_company.name, className: "font-medium" },
     { id: "status", header: "Status", cell: (link) => <span className={link.is_active ? "text-emerald-700" : "text-muted-foreground"}>{link.is_active ? "Active" : "Inactive"}</span> },
     { id: "created_by", header: "Linked by", cell: (link) => link.created_by_name ?? "Unavailable" },
     { id: "created_at", header: "Linked at", cell: (link) => <time dateTime={link.created_at}>{formatDateTime(link.created_at)}</time> },
@@ -77,20 +77,20 @@ export function CompanySupplyLinksDialog({ company, onClose }: { company: Compan
       <DialogContent className={`max-h-[90dvh] overflow-y-auto sm:max-w-4xl ${pending ? "[&>button]:hidden" : ""}`}
         onEscapeKeyDown={(event) => { if (pending) event.preventDefault(); }}
         onPointerDownOutside={(event) => { if (pending) event.preventDefault(); }}>
-        <DialogHeader><DialogTitle>Supply links · {company.name}</DialogTitle><DialogDescription>Choose which companies can supply materials to each other. Links apply in the selected direction.</DialogDescription></DialogHeader>
-        {!allowed ? <p role="status" className="text-sm text-muted-foreground">Only Super Admin can manage company supply links.</p> : <>
-          <div role="group" aria-label="Supply relationship direction" className="flex flex-wrap gap-2">
-            {([["requesting", "Suppliers"], ["supplying", "Requesting companies"]] as const).map(([value, label]) => <Button key={value} type="button" variant={direction === value ? "default" : "outline"} aria-pressed={direction === value} disabled={pending} onClick={() => {
+        <DialogHeader><DialogTitle>Warehouse links · {company.name}</DialogTitle><DialogDescription>Choose which warehouse supplier companies this company can request materials from, or which requesting companies can request from this warehouse company.</DialogDescription></DialogHeader>
+        {!allowed ? <p role="status" className="text-sm text-muted-foreground">Only Super Admin can manage warehouse links.</p> : <>
+          <div role="group" aria-label="Warehouse link direction" className="flex flex-wrap gap-2">
+            {([["requesting", "Warehouse suppliers"], ["supplying", "Requesting companies"]] as const).map(([value, label]) => <Button key={value} type="button" variant={direction === value ? "default" : "outline"} aria-pressed={direction === value} disabled={pending} onClick={() => {
               setDirection(value); setPage(1); setDraft(""); setSearch(""); setStatus("all"); setConfirming(null); dispatch(clearCompanySupplyMutation());
             }}>{label}</Button>)}
           </div>
           <p className="text-sm text-muted-foreground">{direction === "requesting"
-            ? `${company.name} can request materials from the active suppliers below.`
-            : `The companies below can request materials from ${company.name} when their links are active.`}</p>
+            ? `${company.name} can request materials from the active warehouse suppliers below.`
+            : `The companies below can request materials from ${company.name} when its warehouse links are active.`}</p>
           <CreateCompanySupplyFields key={`${company.id}-${direction}`} company={company} direction={direction} revision={revision}
             onSaved={() => { setPage(1); setRevision((value) => value + 1); }} />
-          <section className="space-y-3 border-t pt-4" aria-label="Existing supply links">
-            <h2 className="text-sm font-semibold">Existing links</h2>
+          <section className="space-y-3 border-t pt-4" aria-label="Existing warehouse links">
+            <h2 className="text-sm font-semibold">Existing warehouse links</h2>
             <div className="flex flex-col gap-2 sm:flex-row">
               <form onSubmit={(event) => { event.preventDefault(); setSearch(draft.trim()); setPage(1); }} className="flex min-w-0 flex-1 gap-2">
                 <Input type="search" aria-label="Search linked companies" placeholder="Search linked company name" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={160} disabled={pending} />
@@ -98,19 +98,19 @@ export function CompanySupplyLinksDialog({ company, onClose }: { company: Compan
                 {search && <Button type="button" variant="ghost" disabled={pending} onClick={() => { setDraft(""); setSearch(""); setPage(1); }}>Clear</Button>}
               </form>
               <label className="flex items-center gap-2 text-sm">Status
-                <select aria-label="Supply link status" value={status} onChange={(event) => { setStatus(event.target.value as SupplyStatus); setPage(1); }} disabled={pending} className="h-10 rounded-md border bg-white px-3">
+                <select aria-label="Warehouse link status" value={status} onChange={(event) => { setStatus(event.target.value as SupplyStatus); setPage(1); }} disabled={pending} className="h-10 rounded-md border bg-white px-3">
                   <option value="all">All</option><option value="active">Active</option><option value="inactive">Inactive</option>
                 </select>
               </label>
             </div>
             {error ? <div role="alert" className="flex items-center gap-2 text-sm text-destructive"><span>{error.message}</span><Button size="sm" variant="outline" disabled={pending} onClick={() => setRevision((value) => value + 1)}>Try again</Button></div> : (
-              <TableView data={result?.relationships ?? []} columns={columns} rowKey={(link) => link.id} caption="Company supply links" loading={!result} sortingMode="server"
-                actionsDisabled={pending} emptyTitle="No supply links" emptyDescription="Link a company above or change your filters."
+              <TableView data={result?.relationships ?? []} columns={columns} rowKey={(link) => link.id} caption="Warehouse links" loading={!result} sortingMode="server"
+                actionsDisabled={pending} emptyTitle="No warehouse links" emptyDescription="Link a warehouse company above or change your filters."
                 actions={(link) => [{ id: "status", label: link.is_active ? "Deactivate" : "Activate", destructive: link.is_active,
                   onSelect: () => { dispatch(clearCompanySupplyMutation()); if (link.is_active) setConfirming(link); else void setActive(link, true); } }]} />
             )}
             {confirming && <div className="space-y-3 rounded-lg border bg-gray-50 p-4">
-              <p className="text-sm">Deactivate the link from {confirming.requesting_company.name} to {confirming.supplying_company.name}? Existing records will be kept.</p>
+              <p className="text-sm">Deactivate the warehouse link from {confirming.requesting_company.name} to {confirming.supplying_company.name}? Existing records will be kept.</p>
               <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={pending} onClick={() => setConfirming(null)}>Cancel</Button>
                 <Button size="sm" variant="destructive" disabled={pending} onClick={() => { void setActive(confirming, false); }}>Confirm deactivation</Button></div>
             </div>}
@@ -165,8 +165,8 @@ export function CreateCompanySupplyFields({ company, direction, revision, onSave
     finally { busy.current = false; }
   }
   return (
-    <section className="space-y-3 rounded-lg border p-4" aria-label="Create a supply link">
-      <h2 className="text-sm font-semibold">{direction === "requesting" ? "Link a supplier" : "Link a requesting company"}</h2>
+    <section className="space-y-3 rounded-lg border p-4" aria-label="Create a warehouse link">
+      <h2 className="text-sm font-semibold">{direction === "requesting" ? "Link to warehouse" : "Link a requesting company"}</h2>
       <form onSubmit={(event) => { event.preventDefault(); setSearch(draft.trim()); setPage(1); setSelected(""); }} className="flex gap-2">
         <Input type="search" aria-label="Search companies to link" placeholder="Search company name" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={160} disabled={pending} />
         <Button type="submit" variant="outline" disabled={pending}>Search</Button>
@@ -182,10 +182,10 @@ export function CreateCompanySupplyFields({ company, direction, revision, onSave
               {options.companies.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
             </select>
           </label>
-          <Button type="submit" disabled={pending || !chosen}>{pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Link2 className="size-4" aria-hidden="true" />}Link company</Button>
+          <Button type="submit" disabled={pending || !chosen}>{pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Link2 className="size-4" aria-hidden="true" />}Link to warehouse</Button>
         </form>
         {options.total > options.page_size && <Pagination metadata={paginationFromApi(options)} onPrev={() => { setPage(page - 1); setSelected(""); }} onNext={() => { setPage(page + 1); setSelected(""); }} onPage={(next) => { setPage(next); setSelected(""); }} disabled={pending} />}
-      </> : <p role="status" className="text-sm text-muted-foreground">{search ? "No companies match your search." : "No unlinked companies are available. Existing inactive links can be activated below."}</p>}
+      </> : <p role="status" className="text-sm text-muted-foreground">{search ? "No companies match your search." : "No unlinked warehouse companies are available. Existing inactive links can be activated below."}</p>}
     </section>
   );
 }

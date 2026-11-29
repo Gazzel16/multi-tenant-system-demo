@@ -11,6 +11,7 @@ import { useToast, toastErrorMessage } from "@/components/providers/toast-provid
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { editVariant, selectVariant, updateVariant } from "@/lib/store/variants-slice";
 import type { VariantSummary } from "@/types/variants";
+import { VariantPhotoField } from "../variant-photo-field";
 
 export function EditVariantDialog({
   variantId,
@@ -46,7 +47,7 @@ export function EditVariantDialog({
       >
         <DialogHeader>
           <DialogTitle>Edit variant</DialogTitle>
-          <DialogDescription>Update the variant name.</DialogDescription>
+          <DialogDescription>Update the name, description, or photo.</DialogDescription>
         </DialogHeader>
         {ready && variant ? (
           <EditVariantFields variant={variant} onCancel={onClose} onSaved={onSaved} />
@@ -78,7 +79,11 @@ function EditVariantFields({
   const pending = mutationStatus === "loading";
   const busy = useRef(false);
   const [name, setName] = useState(variant.name);
+  const [description, setDescription] = useState(variant.description ?? "");
+  const [photoData, setPhotoData] = useState<string | null>(null);
+  const [clearPhoto, setClearPhoto] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const previewUrl = photoData ?? (clearPhoto ? null : variant.photo_url);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -90,7 +95,12 @@ function EditVariantFields({
     busy.current = true;
     setError(null);
     try {
-      const result = await dispatch(updateVariant({ id: variant.id, name: name.trim() })).unwrap();
+      const result = await dispatch(updateVariant({
+        id: variant.id,
+        name: name.trim(),
+        description: description.trim() || null,
+        ...(photoData ? { photo_data: photoData } : clearPhoto ? { clear_photo: true } : {}),
+      })).unwrap();
       toast.success(`${result.variant.name} was updated successfully.`);
       onSaved(result.variant);
     } catch (failure) {
@@ -102,11 +112,38 @@ function EditVariantFields({
 
   return (
     <form onSubmit={save} aria-busy={pending} className="space-y-5">
-      <fieldset disabled={pending} className="space-y-5">
-        <label className="space-y-2 text-sm font-medium">
-          Variant name
-          <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="Diesel" required maxLength={160} />
-        </label>
+      <fieldset disabled={pending} className="flex gap-4">
+        <VariantPhotoField
+          layout="column"
+          previewUrl={previewUrl}
+          disabled={pending}
+          onChange={(dataUrl) => {
+            setClearPhoto(false);
+            setPhotoData(dataUrl);
+          }}
+          onClear={() => {
+            setPhotoData(null);
+            setClearPhoto(true);
+          }}
+          onError={setError}
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
+          <label className="space-y-2 text-sm font-medium">
+            Variant name
+            <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="Diesel" required maxLength={160} />
+          </label>
+          <label className="flex min-h-0 flex-1 flex-col space-y-2 text-sm font-medium">
+            Description (optional)
+            <textarea
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder="Short note about this variant"
+              maxLength={250}
+              rows={4}
+              className="min-h-[6.5rem] w-full flex-1 rounded-md border border-input bg-card px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            />
+          </label>
+        </div>
       </fieldset>
       {(error || mutationError) && <p role="alert" className="text-sm text-destructive">{error ?? mutationError?.message}</p>}
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end [&>*]:w-full sm:[&>*]:w-auto border-t pt-4">

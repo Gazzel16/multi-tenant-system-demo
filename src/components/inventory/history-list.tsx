@@ -67,10 +67,22 @@ export default function InventoryHistoryList() {
   }
   return <div className="space-y-6">
     <Link href="/inventory" className="inline-flex min-h-10 items-center gap-2 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" aria-hidden="true" />Back to inventory</Link>
-    <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start"><div>
-      <p className="text-sm text-muted-foreground">{record ? `${record.product.brand.name} · ${record.product.variant.name} · ${record.product.product_type.name}` : "Inventory"}</p>
-      <h1 className="mt-1 flex items-center gap-2 text-2xl font-semibold"><History className="size-6 text-primary" aria-hidden="true" />Stock Movement History</h1>
-      {record && <p className="mt-2 text-sm text-muted-foreground">{record.facility.name} · {record.company.name} · Unit of Measure: {unit}</p>}
+    <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start"><div className="flex min-w-0 items-start gap-3">
+      {record && (
+        <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted/40">
+          {record.product.variant.photo_url ? (
+            // eslint-disable-next-line @next/next/no-img-element -- local /uploads URL
+            <img src={record.product.variant.photo_url} alt="" className="size-full object-cover" />
+          ) : (
+            <span className="text-[10px] text-muted-foreground">—</span>
+          )}
+        </div>
+      )}
+      <div className="min-w-0">
+        <p className="text-sm text-muted-foreground">{record ? `${record.product.brand.name} · ${record.product.variant.name} · ${record.product.product_type.name}` : "Inventory"}</p>
+        <h1 className="mt-1 flex items-center gap-2 text-2xl font-semibold"><History className="size-6 text-primary" aria-hidden="true" />Stock Movement History</h1>
+        {record && <p className="mt-2 text-sm text-muted-foreground">{record.facility.name} · {record.company.name} · Unit of Measure: {unit}</p>}
+      </div>
     </div><Button variant="outline" onClick={exportHistory} disabled={loading || exporting || !data} title="Download all matching records as an Excel XML spreadsheet"><Download className="size-4" aria-hidden="true" />{exporting ? "Exporting…" : "Export to Excel"}</Button></header>
     <SearchFilterBar search={search} onSearch={(value) => { setSearch(value); setPage(1); }} filters={filters} onFiltersChange={(value) => { setFilters(value); setPage(1); }}
       fields={INVENTORY_HISTORY_FILTER_OPTIONS.fields} statusOptions={INVENTORY_HISTORY_FILTER_OPTIONS.statusOptions} additionalFilters={INVENTORY_HISTORY_FILTER_OPTIONS.additionalFilters}

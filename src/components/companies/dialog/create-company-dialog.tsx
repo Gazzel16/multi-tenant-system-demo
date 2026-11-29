@@ -125,9 +125,9 @@ function CreateCompanyFields({
             }}
           />
           <span>
-            Use this as a supplying warehouse company?
+            Use as warehouse supplier
             <span className="mt-1 block text-xs font-normal text-muted-foreground">
-              Check this when other companies will request stock from this company. It creates a warehouse facility under this company so it can be linked through Company supply.
+              Choose this if other companies will request materials from this company&apos;s warehouse.
             </span>
           </span>
         </label>

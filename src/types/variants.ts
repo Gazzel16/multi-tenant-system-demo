@@ -24,6 +24,10 @@ export interface Variant {
   created_by_name: string | null;
   // Display name of the variant.
   name: string;
+  // Optional short description.
+  description: string | null;
+  // Public URL for the optional variant photo under /uploads.
+  photo_url: string | null;
   // ISO date string when the variant was created.
   created_at: string;
   // ISO date string when the variant was last updated.
@@ -39,6 +43,10 @@ export interface CreateVariantInput {
   company_id?: string | null;
   // Display name of the new variant.
   name: string;
+  // Optional short description.
+  description?: string | null;
+  // Optional data-URL image for demo uploads; stored under uploads/variants/.
+  photo_data?: string | null;
 }
 
 export interface UpdateVariantInput {
@@ -46,6 +54,12 @@ export interface UpdateVariantInput {
   id: string;
   // Updated display name, when supplied.
   name?: string;
+  // Updated short description; null or empty clears it.
+  description?: string | null;
+  // Optional replacement image as a data URL.
+  photo_data?: string | null;
+  // When true, remove the existing photo.
+  clear_photo?: boolean;
 }
 
 export interface VariantResponse {

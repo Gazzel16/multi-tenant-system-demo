@@ -25,6 +25,7 @@ import {
   selectVariant,
 } from "@/lib/store/variants-slice";
 import type { VariantSummary } from "@/types/variants";
+import { VariantPhotoField } from "../variant-photo-field";
 
 export function CreateVariantDialog({
   brandId,
@@ -75,7 +76,10 @@ export function CreateVariantDialog({
       >
         <DialogHeader>
           <DialogTitle>Create a variant</DialogTitle>
-          <DialogDescription>Add a variant under a brand.</DialogDescription>
+          <DialogDescription>
+            Add a variant under a brand. You can include a short description and
+            one photo.
+          </DialogDescription>
         </DialogHeader>
         {optionsStatus === "succeeded" ? (
           !options.companies.length && !access?.superAdmin ? (
@@ -128,6 +132,8 @@ function CreateVariantFields({
   const pending = mutationStatus === "loading";
   const busy = useRef(false);
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [photoData, setPhotoData] = useState<string | null>(null);
   const [selectedBrandId, setSelectedBrandId] = useState(brandId ?? "");
   const [companyId, setCompanyId] = useState(
     options.companies.length === 1 ? options.companies[0].id : "",
@@ -160,6 +166,8 @@ function CreateVariantFields({
           brand_id: selectedBrandId,
           ...(shared || !companyId ? {} : { company_id: companyId }),
           name: name.trim(),
+          description: description.trim() || null,
+          ...(photoData ? { photo_data: photoData } : {}),
         }),
       ).unwrap();
       toast.success(`${result.variant.name} was created successfully.`);
@@ -202,6 +210,24 @@ function CreateVariantFields({
             maxLength={160}
           />
         </label>
+        <label className="space-y-2 text-sm font-medium">
+          Description (optional)
+          <textarea
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            placeholder="Short note about this variant"
+            maxLength={250}
+            rows={3}
+            className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+          />
+        </label>
+        <VariantPhotoField
+          previewUrl={photoData}
+          disabled={pending}
+          onChange={setPhotoData}
+          onClear={() => setPhotoData(null)}
+          onError={setError}
+        />
         {chooseCompany && (
           <label className="space-y-2 text-sm font-medium">
             Company

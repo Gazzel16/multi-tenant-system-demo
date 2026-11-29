@@ -5,6 +5,7 @@ import { getDatabase, type DatabaseExecutor } from "@/server/lib/database";
 import { build_filter, resolveDateRange } from "@/server/lib/filter";
 import { build_sort, SortingError, type Sorting } from "@/server/lib/sorting";
 import { paginationMetadata, type Pagination } from "@/server/lib/pagination";
+import { photo_public_url } from "@/server/lib/variant-photo";
 import type { QuickFilterState } from "@/types/quick-filter";
 import { INVENTORY_UUID, INVENTORY_BRAND_SORT_FIELDS, type InventoryBrand, type InventoryHistoryMovement, type InventoryRecord, type StockMovementRecord } from "@/server/schema/inventory_schema";
 
@@ -25,6 +26,7 @@ const include = {
         select: {
           id: true,
           name: true,
+          photo_path: true,
           brand: { select: { id: true, name: true } },
         },
       },
@@ -38,12 +40,16 @@ function serialize_inventory(
   row: Prisma.inventoryGetPayload<{ include: typeof include }>,
 ): InventoryRecord {
   const { company, ...facility } = row.facility;
-  const { brand, ...variant } = row.product.variant;
+  const { brand, photo_path, ...variant } = row.product.variant;
   return {
     id: row.id,
     company,
     facility,
-    product: { ...row.product, brand, variant },
+    product: {
+      ...row.product,
+      brand,
+      variant: { ...variant, photo_url: photo_public_url(photo_path) },
+    },
     qty: row.qty.toString(),
     updated_at: row.updated_at.toISOString(),
   };
@@ -182,15 +188,14 @@ export function list_inventory_brand(pagination: Pagination, search: string, fil
       let comparison = 0;
       if (selected.field === "brand") comparison = left.name.localeCompare(right.name);
       else if (selected.field === "skus") comparison = left.sku_count - right.sku_count;
-      else {
+      else if (selected.field === "stock") {
         const leftUnits = [...unitTotals.get(left.id)!.keys()].sort();
         const rightUnits = [...unitTotals.get(right.id)!.keys()].sort();
         // Group unlike units before comparing quantities; never add litres and pieces.
         comparison = leftUnits.join(":").localeCompare(rightUnits.join(":"));
         for (const unit of leftUnits) {
           if (comparison) break;
-          const field = selected.field === "stock" ? "qty" : "net_movement";
-          comparison = unitTotals.get(left.id)!.get(unit)![field].comparedTo(unitTotals.get(right.id)!.get(unit)![field]);
+          comparison = unitTotals.get(left.id)!.get(unit)!.qty.comparedTo(unitTotals.get(right.id)!.get(unit)!.qty);
         }
       }
       return comparison * (selected.direction === "asc" ? 1 : -1) || left.id.localeCompare(right.id);

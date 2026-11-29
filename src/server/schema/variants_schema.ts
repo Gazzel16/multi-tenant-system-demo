@@ -14,6 +14,8 @@ export interface VariantSummary {
   created_by: string | null;
   created_by_name: string | null;
   name: string;
+  description: string | null;
+  photo_url: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -22,9 +24,14 @@ export interface CreateVariantInput {
   brand_id: string;
   company_id?: string | null;
   name: string;
+  description?: string | null;
+  photo_data?: string | null;
 }
 
 export interface UpdateVariantInput {
   id: string;
   name?: string;
+  description?: string | null;
+  photo_data?: string | null;
+  clear_photo?: boolean;
 }

@@ -99,7 +99,24 @@ export function BrandVariants({
               <tbody className="divide-y">
                 {result.variants.length ? result.variants.map((variant) => (
                   <tr key={variant.id}>
-                    <td className="px-4 py-3 font-medium">{variant.name}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted/40">
+                          {variant.photo_url ? (
+                            // eslint-disable-next-line @next/next/no-img-element -- local /uploads URL
+                            <img src={variant.photo_url} alt="" className="size-full object-cover" />
+                          ) : (
+                            <span className="text-[10px] text-muted-foreground">—</span>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-medium">{variant.name}</p>
+                          {variant.description ? (
+                            <p className="truncate text-xs text-muted-foreground">{variant.description}</p>
+                          ) : null}
+                        </div>
+                      </div>
+                    </td>
                     <td className="px-4 py-3 text-muted-foreground">{variant.company?.name ?? "All companies"}</td>
                     <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
                       <time dateTime={variant.created_at}>{formatDate(variant.created_at)}</time>

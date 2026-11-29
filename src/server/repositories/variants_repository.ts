@@ -3,6 +3,7 @@ import { record_where, type RecordAccess } from "@/server/auth/record-access";
 import { getDatabase, type DatabaseExecutor } from "@/server/lib/database";
 import { paginationMetadata, type Pagination } from "@/server/lib/pagination";
 import { build_sort, type Sorting } from "@/server/lib/sorting";
+import { photo_public_url } from "@/server/lib/variant-photo";
 import type {
   CreateVariantInput,
   UpdateVariantInput,
@@ -45,8 +46,16 @@ function serialize_variant(
   createdByName: string | null,
 ): VariantSummary {
   return {
-    ...record,
+    id: record.id,
+    brand_id: record.brand_id,
+    brand: record.brand,
+    company_id: record.company_id,
+    company: record.company,
+    created_by: record.created_by,
     created_by_name: createdByName,
+    name: record.name,
+    description: record.description,
+    photo_url: photo_public_url(record.photo_path),
     created_at: record.created_at.toISOString(),
     updated_at: record.updated_at.toISOString(),
   };
@@ -124,17 +133,36 @@ export async function get_variant(id: string, access: RecordAccess) {
     record.created_by ? (names.get(record.created_by) ?? null) : null,
   );
 }
-export async function create_variant(input: CreateVariantInput, actor: string) {
+export async function create_variant(
+  input: Pick<CreateVariantInput, "brand_id" | "name"> & {
+    company_id: string | null;
+    description?: string | null;
+    photo_path?: string | null;
+    photo_mime?: string | null;
+  },
+  actor: string,
+) {
   const client = getDatabase();
   const record = await client.variant.create({
-    data: { ...input, created_by: actor },
+    data: {
+      brand_id: input.brand_id,
+      company_id: input.company_id,
+      name: input.name,
+      description: input.description ?? null,
+      photo_path: input.photo_path ?? null,
+      photo_mime: input.photo_mime ?? null,
+      created_by: actor,
+    },
     include: variantInclude,
   });
   const names = await creator_names([record.created_by], client);
   return serialize_variant(record, names.get(actor) ?? null);
 }
 export async function update_variant(
-  input: UpdateVariantInput,
+  input: UpdateVariantInput & {
+    photo_path?: string | null;
+    photo_mime?: string | null;
+  },
   access: RecordAccess,
 ) {
   return getDatabase().$transaction(async (tx) => {
@@ -145,24 +173,40 @@ export async function update_variant(
     if (!current) return null;
     const record = await tx.variant.update({
       where: { id: input.id },
-      data: { name: input.name },
+      data: {
+        ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.description !== undefined
+          ? { description: input.description }
+          : {}),
+        ...(input.clear_photo
+          ? { photo_path: null, photo_mime: null }
+          : input.photo_path !== undefined
+            ? {
+                photo_path: input.photo_path,
+                photo_mime: input.photo_mime ?? null,
+              }
+            : {}),
+      },
       include: variantInclude,
     });
     const names = await creator_names([record.created_by], tx);
-    return serialize_variant(
-      record,
-      record.created_by ? (names.get(record.created_by) ?? null) : null,
-    );
+    return {
+      variant: serialize_variant(
+        record,
+        record.created_by ? (names.get(record.created_by) ?? null) : null,
+      ),
+      previous_photo_path: current.photo_path,
+    };
   });
 }
 export async function delete_variant(id: string, access: RecordAccess) {
   return getDatabase().$transaction(async (tx) => {
     const current = await tx.variant.findFirst({
       where: { AND: [{ id }, scope(access, "delete")] },
-      select: { id: true },
+      select: { id: true, photo_path: true },
     });
     if (!current) return "not_found" as const;
     await tx.variant.delete({ where: { id } });
-    return "deleted" as const;
+    return { status: "deleted" as const, photo_path: current.photo_path };
   });
 }

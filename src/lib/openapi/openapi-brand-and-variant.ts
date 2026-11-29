@@ -85,7 +85,7 @@ export const brandAndVariantSchemas = {
   },
   Variant: {
     type: "object",
-    required: ["id", "brand_id", "brand", "company_id", "company", "name", "created_at", "updated_at"],
+    required: ["id", "brand_id", "brand", "company_id", "company", "name", "description", "photo_url", "created_at", "updated_at"],
     properties: {
       id,
       brand_id: id,
@@ -95,6 +95,8 @@ export const brandAndVariantSchemas = {
       created_by: { ...id, nullable: true, readOnly: true },
       created_by_name: { type: "string", nullable: true, readOnly: true },
       name,
+      description: { type: "string", maxLength: 250, nullable: true },
+      photo_url: { type: "string", nullable: true, readOnly: true, description: "Public /uploads URL for the optional variant photo." },
       created_at: { type: "string", format: "date-time" },
       updated_at: { type: "string", format: "date-time" },
     },
@@ -103,13 +105,25 @@ export const brandAndVariantSchemas = {
     type: "object",
     additionalProperties: false,
     required: ["brand_id", "name"],
-    properties: { brand_id: id, company_id: id, name },
+    properties: {
+      brand_id: id,
+      company_id: id,
+      name,
+      description: { type: "string", maxLength: 250, nullable: true },
+      photo_data: { type: "string", nullable: true, description: "Optional image data URL (JPEG, PNG, or WebP, max 2 MB). Stored under uploads/variants/." },
+    },
   },
   UpdateVariant: {
     type: "object",
     additionalProperties: false,
     required: ["id", "name"],
-    properties: { id, name },
+    properties: {
+      id,
+      name,
+      description: { type: "string", maxLength: 250, nullable: true },
+      photo_data: { type: "string", nullable: true, description: "Optional replacement image data URL." },
+      clear_photo: { type: "boolean", description: "When true, remove the existing photo." },
+    },
   },
   VariantResponse: { type: "object", required: ["variant"], properties: { variant: ref("Variant") } },
   VariantsPage: {

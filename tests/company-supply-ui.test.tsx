@@ -7,7 +7,7 @@ import { getCompanySupplyOption } from "@/lib/store/company-supply-slice";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import { CreateCompanySupplyFields } from "@/components/companies/dialog/company-supply-links-dialog";
 
-test("supply picker renders the loaded page and hides results belonging to another company or direction", () => {
+test("warehouse link picker renders the loaded page and hides results belonging to another company or direction", () => {
   const store = makeStore();
   const company = { id: "company-a", name: "Company A" };
   const query = { company_id: company.id, direction: "requesting" as const, search: "", page: 1, page_size: 10 };
@@ -20,6 +20,7 @@ test("supply picker renders the loaded page and hides results belonging to anoth
   }
   const html = render("requesting");
   assert.match(html, /Search companies to link/);
+  assert.match(html, /Link to warehouse/);
   assert.match(html, /Supplying company/);
   assert.match(html, /Central warehouse/);
   assert.match(html, /Next/);

@@ -13,14 +13,15 @@ import { createQuickFilterState } from "@/utils/quick-filter";
 
 const brand: InventoryBrand = { id: "brand", name: "Example brand", sku_count: 1, totals: [{ unit: "Litre (L)", qty: "100.125", net_movement: "-10" }, { unit: "Piece (pcs)", qty: "20", net_movement: "2" }], variants: [{
   id: "balance", company: { id: "company", name: "Company" }, facility: { id: "facility", name: "Central warehouse", type: "warehouse", is_active: true },
-  product: { id: "sku", brand: { id: "brand", name: "Example brand" }, variant: { id: "variant", name: "Premium" }, product_type: { id: "type", name: "Refill" }, base_unit: { id: "unit", name: "Litre", symbol: "L" } }, qty: "100.125", net_movement: "-10", updated_at: "2026-10-26T00:00:00.000Z",
+  product: { id: "sku", brand: { id: "brand", name: "Example brand" }, variant: { id: "variant", name: "Premium", photo_url: null }, product_type: { id: "type", name: "Refill" }, base_unit: { id: "unit", name: "Litre", symbol: "L" } }, qty: "100.125", net_movement: "-10", updated_at: "2026-10-26T00:00:00.000Z",
 }] };
 const movement: InventoryMovement = { id: "movement", qty: "10", direction: "out", type: "dispatch_out", source_line_id: "line", balance_before: "110.125", balance_after: "100.125", reference_no: "MRD-001", remarks: "Requested materials", source_href: null, created_by: "actor", created_by_name: "Warehouse staff", created_at: "2026-10-26T00:00:00.000Z" };
 
 test("brand table exposes accessible accordion controls and preserves separate unit totals", () => {
   const html = renderToStaticMarkup(<InventoryTableView brands={[brand, { ...brand, id: "second", name: "Second brand" }]} loading={false} />);
   assert.equal((html.match(/aria-label="Expand row /g) ?? []).length, 2);
-  for (const label of ["Brand", "SKUs", "Total Stock", "Stock Movement"]) assert.ok(html.includes(`${label} column options`));
+  for (const label of ["Brand", "SKUs", "Total Stock"]) assert.ok(html.includes(`${label} column options`));
+  assert.doesNotMatch(html, /Stock Movement column options/);
   const overviewHeader = html.match(/<caption[^>]*>Inventory by brand<\/caption>[\s\S]*?<\/thead>/)?.[0];
   assert.ok(overviewHeader);
   assert.doesNotMatch(overviewHeader, /Unit of Measure column options/);
@@ -28,8 +29,6 @@ test("brand table exposes accessible accordion controls and preserves separate u
   assert.match(html, /Example brand/);
   assert.match(html, /100\.125 Litre \(L\)/);
   assert.match(html, /20 Piece \(pcs\)/);
-  assert.match(html, /text-red-600/);
-  assert.match(html, /text-emerald-700/);
   assert.match(html, /text-right/);
 });
 
@@ -42,13 +41,43 @@ test("expanded variants identify their facility and link to the correct history"
   assert.match(html, /Central warehouse/);
   assert.doesNotMatch(html, /SKU sku|title="sku"/);
   assert.match(html, /href="\/inventory\/balance\/history"/);
-  for (const label of ["Variant", "Product Type", "Unit of Measure", "Available Stock", "Stock Movement"]) assert.ok(html.includes(`${label} column options`));
+  assert.match(html, /Stock movement for Premium/);
+  for (const label of ["Variant", "Product Type", "Unit of Measure", "Available Stock"]) assert.ok(html.includes(`${label} column options`));
+  assert.match(html, />Locations</);
+  assert.match(html, />Stock movement</);
+});
+
+test("same variant across facilities collapses to one accordion row", () => {
+  const html = renderToStaticMarkup(<InventoryVariantsTable brand={{
+    ...brand,
+    variants: [
+      brand.variants[0],
+      {
+        ...brand.variants[0],
+        id: "balance-2",
+        qty: "50",
+        facility: { id: "branch", name: "Branch warehouse", type: "warehouse", is_active: true },
+        company: { id: "company-2", name: "Branch company" },
+      },
+    ],
+  }} />);
+  assert.equal((html.match(/>Premium</g) ?? []).length, 1);
+  assert.match(html, /150\.125/);
+  assert.match(html, /Central warehouse/);
+  assert.match(html, /Branch warehouse/);
+  assert.doesNotMatch(html, /Branch company/);
+  assert.match(html, /Stock movement for Premium/);
+  assert.doesNotMatch(html, /href="\/inventory\/balance/);
 });
 
 test("accordion variants sort before pagination and expose independent shared page controls", () => {
   const rows = Array.from({ length: 12 }, (_, index) => ({
     ...brand.variants[0], id: `balance-${index + 1}`,
-    product: { ...brand.variants[0].product, variant: { id: `variant-${index + 1}`, name: `Variant ${String(index + 1).padStart(2, "0")}` } },
+    product: {
+      ...brand.variants[0].product,
+      id: `sku-${index + 1}`,
+      variant: { id: `variant-${index + 1}`, name: `Variant ${String(index + 1).padStart(2, "0")}`, photo_url: null },
+    },
   })).reverse();
   const html = renderToStaticMarkup(<InventoryVariantsTable brand={{ ...brand, variants: rows }} />);
   assert.match(html, /Variant 01/);
@@ -64,13 +93,13 @@ test("mobile inventory uses independent native accordions with stock visible in 
   const html = renderToStaticMarkup(<InventoryMobile brands={[brand, { ...brand, id: "second" }]} loading={false} />);
   assert.equal((html.match(/<details/g) ?? []).length, 2);
   assert.match(html, /Total Stock/);
-  assert.match(html, /Stock Movement/);
   assert.match(html, /100\.125 Litre \(L\)/);
   assert.equal((html.match(/<table/g) ?? []).length, 2);
   assert.match(html, /Available Stock column options/);
   assert.match(html, /Unit of Measure column options/);
   assert.match(html, /href="\/inventory\/balance\/history"/);
   assert.match(html, /Central warehouse/);
+  assert.match(html, /Stock movement for Premium/);
 });
 
 test("movement history shows signed quantities, saved balances and explicit unavailable history", () => {

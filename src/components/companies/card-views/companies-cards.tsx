@@ -29,7 +29,7 @@ export function CompaniesCards({
               label={`Actions for ${company.name}`}
               items={[
                 ...(access?.superAdmin && onSupplyLinks ? [{
-                  id: "supply-links", label: "Supply links", icon: <Link2 />, disabled,
+                  id: "supply-links", label: "Link to warehouse", icon: <Link2 />, disabled,
                   onSelect: () => onSupplyLinks(company),
                 }] : []),
                 { id: "view", label: "View", icon: <Eye />, onSelect: () => setViewing(company) },

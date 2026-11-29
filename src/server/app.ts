@@ -3,6 +3,7 @@ import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import { routesRouter } from "@/server/routes";
 import { PaginationError } from "@/server/lib/pagination";
+import { UPLOADS_ROOT } from "@/server/lib/variant-photo";
 import { createOriginMiddleware } from "@/server/security/middleware";
 
 export function createApp() {
@@ -10,8 +11,13 @@ export function createApp() {
   app.disable("x-powered-by");
   app.use(helmet());
   app.use(createOriginMiddleware());
-  app.use(express.json({ limit: "16kb" }));
+  // Variant photo create/update still posts a data URL in JSON for the demo.
+  app.use(express.json({ limit: "3mb" }));
   app.use(cookieParser());
+  app.use(
+    "/uploads",
+    express.static(UPLOADS_ROOT, { fallthrough: false, maxAge: "1d" }),
+  );
   app.use(routesRouter);
   const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
     if (error instanceof PaginationError) {

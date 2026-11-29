@@ -18,7 +18,9 @@ export const inventorySchemas = {
       id: uuid, company: named,
       facility: { type: "object", required: ["id", "name", "type", "is_active"], properties: { ...named.properties, type: { type: "string", enum: ["warehouse", "hub"] }, is_active: { type: "boolean" } } },
       product: { type: "object", required: ["id", "brand", "variant", "product_type", "base_unit"], properties: {
-        id: uuid, brand: named, variant: named, product_type: named,
+        id: uuid, brand: named,
+        variant: { type: "object", required: ["id", "name", "photo_url"], properties: { id: uuid, name: { type: "string" }, photo_url: { type: "string", nullable: true, description: "Public /uploads URL for the variant photo." } } },
+        product_type: named,
         base_unit: { type: "object", required: ["id", "name", "symbol"], properties: { ...named.properties, symbol: { type: "string" } } },
       } },
       qty, updated_at: { type: "string", format: "date-time" },
@@ -54,8 +56,8 @@ export const inventorySchemas = {
 export const inventoryPaths = {
   "/api/inventory/brands": { get: {
     ...base, summary: "Read inventory grouped by brand with complete variant rows",
-    description: "Requires inventory.view. Aggregates and sorts the complete filtered brand result before pagination. SKU is the existing product UUID; unique SKUs are counted once per brand across facilities. Quantities are grouped by base-unit ID and never combined across units. Stock/movement sorting groups matching base-unit sets, then compares each unit quantity separately. QuickFilter date ranges apply to actual movement dates, not balance updated_at. Current available stock is independent of the selected movement dates. Default sorting is brand ascending, then id.",
-    parameters: [query("search", { type: "string", maxLength: 160 }), query("filters", { type: "string", description: "Inventory QuickFilterState; date selects movement period. UUID conditions: company, facility, brand, variant, product_type." }), query("sort_by", { type: "string", enum: INVENTORY_BRAND_SORT_FIELDS }), query("sort_order", { type: "string", enum: ["asc", "desc"] }), ...pagination],
+    description: "Requires inventory.view. Aggregates and sorts the complete filtered brand result before pagination. SKU is the existing product UUID; unique SKUs are counted once per brand across facilities. Quantities are grouped by base-unit ID and never combined across units. Stock sorting groups matching base-unit sets, then compares each unit quantity separately. Current available stock is shown on the overview; open a variant's history for movements. Default sorting is brand ascending, then id.",
+    parameters: [query("search", { type: "string", maxLength: 160 }), query("filters", { type: "string", description: "Inventory QuickFilterState. UUID conditions: company, facility, brand, variant, product_type." }), query("sort_by", { type: "string", enum: INVENTORY_BRAND_SORT_FIELDS }), query("sort_order", { type: "string", enum: ["asc", "desc"] }), ...pagination],
     responses: { "200": { description: "Brand summaries and variant balances", ...json({ type: "object", properties: { brands: { type: "array", items: ref("InventoryBrand") }, ...page } }) }, ...errors },
   } },
   "/api/inventory/history": { get: {
