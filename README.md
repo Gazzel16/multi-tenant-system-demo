@@ -1,6 +1,114 @@
 # System Demo
 
-Next.js App Router frontend with a separate Express 5 API on Node.js. TypeScript, Redux Toolkit, Tailwind CSS, shadcn/ui components, Lucide React, Prisma ORM for repository queries, migrations, and seeding, and Postgres with cookie-based app auth.
+**This project is for demonstration purposes only.** It is not a production product and must not be used by other users as a live business system.
+
+System Demo is a multi-tenant inventory platform that shows how companies buy stock into warehouses and move it out to hubs.
+
+**RBAC** — Super Admin creates companies, users, and roles. Roles control which pages and permissions a user gets. Company supervisors can further limit staff dashboards. Users are also assigned to facilities (warehouse or hub) so access follows both role and location.
+
+**Catalog & purchasing** — Shared or company-owned products, brands, suppliers, and units. Warehouses create supplier purchase orders and post goods receipts, which increase on-hand inventory and write immutable stock movements.
+
+**Inventory** — Balances sit per facility + product in base units. Every stock change is ledgered (PO receive in, dispatch out, hub receive in). History and exports show the full movement trail.
+
+**Transfers (material requests)** — A hub requests stock from a linked supplying company’s warehouse: draft → submit → approve/reject → dispatch → receive. Dispatch deducts warehouse stock; receipt adds hub stock. Hub-to-hub transfers are planned later.
+
+**Stack** — Next.js App Router frontend with a separate Express 5 API on Node.js. TypeScript, Redux Toolkit, Tailwind CSS, shadcn/ui, Lucide React, Prisma ORM, and Postgres with cookie-based app auth (password + Google).
+
+## Folder structure
+
+```text
+system-demo/
+  docs/                     Architecture, features, and domain guides
+  prisma/
+    schema.prisma           Models for Prisma Client and migrations
+    migrations/             Committed SQL migration history
+    seed.ts                 Super-admin profile and global role assignment
+  scripts/database/         Seed orchestration helpers
+  public/                   Static assets
+  src/
+    app/                    Next.js App Router pages and layouts
+      (app)/                Authenticated app shell routes
+      dashboard/
+      login/
+      docs/
+      layout/               App shell (sidebar, header)
+    components/             Feature UI by resource
+      common/               Shared list, table, filter, dialog helpers
+      ui/                   Locally owned shadcn/ui primitives
+      users/, roles/, companies/, inventory/, …
+    hooks/                  Shared React hooks
+    types/                  Frontend request/response types (not imported by server)
+    lib/
+      store/                Redux slices and typed hooks
+      auth/                 Page catalog and permission keys
+      openapi.ts            Shared API specification
+    server/                 Express backend (never imported by the frontend)
+      index.ts              Node.js service entry
+      app.ts                Middleware, router mount, error handling
+      auth/                 Session cookies, password helpers, auth middleware
+      routes/               Resource routers + health/OpenAPI
+      controllers/          {entity}_controller.ts
+      services/             {entity}_service.ts
+      repositories/         {entity}_repository.ts
+      schema/               Server-only record and write types
+    generated/prisma/       Generated Prisma Client (Git-ignored)
+  .env.example
+  next.config.ts            Includes Express /api proxy
+  prisma.config.ts
+  package.json
+  README.md
+```
+
+Request flow is route → controller → service → repository. Feature UI lives under `src/components/{resource}/`; a page only renders that resource’s `list.tsx`. See [folder structure](docs/FOLDER_STRUCTURE.md), [pages and views](docs/PAGE_VIEWS.md), and [backend structure](docs/BACKEND_STRUCTURE.md).
+
+## Schema design
+
+Auth credentials live outside the app database. Profiles, RBAC, companies, facilities, catalog, purchasing, inventory, and material requests are modeled in Postgres via Prisma.
+
+```mermaid
+erDiagram
+  user ||--o{ user_role : "global roles"
+  roles ||--o{ user_role : "definitions"
+  user ||--o{ user_company : "memberships"
+  company ||--o{ user_company : "members"
+  user_company ||--o{ user_company_role : "company roles"
+  roles ||--o{ user_company_role : "definitions"
+  roles ||--o{ role_pages : "pages"
+  roles ||--o{ role_permissions : "permissions"
+
+  company ||--o{ facility : "warehouse or hub"
+  user ||--o{ user_facility : "assignments"
+  facility ||--o{ user_facility : "staff"
+
+  company ||--o{ product : "catalog"
+  brand ||--o{ product : "brand"
+  facility ||--o{ inventory : "balances"
+  product ||--o{ inventory : "on hand"
+  inventory ||--o{ stock_movement : "ledger"
+
+  company ||--o{ purchase_order : "supplier POs"
+  purchase_order ||--o{ receiving : "goods receipt"
+  receiving ||--o{ stock_movement : "po_receive_in"
+
+  company ||--o{ material_request : "hub requests"
+  material_request ||--o{ material_request_dispatch : "warehouse out"
+  material_request ||--o{ material_request_receiving : "hub in"
+  material_request_dispatch ||--o{ stock_movement : "dispatch_out"
+  material_request_receiving ||--o{ stock_movement : "receive_in"
+```
+
+| Area | Main tables | Role |
+| --- | --- | --- |
+| Identity & RBAC | `user`, `roles`, `user_role`, `user_company`, `user_company_role`, `role_pages`, `role_permissions` | Global vs company roles, page grants, permissions |
+| Tenancy & sites | `company`, `facility`, `user_facility`, `company_supply_relationship` | Companies, warehouses/hubs, staff assignment, supply links |
+| Catalog | `measurement`, `measurement_unit`, `brand`, `variant`, `product_type`, `product`, `supplier` | Shared or company-owned master data |
+| Purchasing | `purchase_order`, `purchase_order_item`, `receiving`, `receiving_item` | Supplier PO → posted receipt into warehouse stock |
+| Inventory | `inventory`, `stock_movement` | Per-facility balances and append-only movements |
+| Transfers | `material_request`, items, dispatch, receiving, events | Hub requests from supplying warehouse; stock out then in |
+
+Stock quantity is stored only in **base units** per product per facility. Draft documents never change stock; posting does. Movements are immutable and tied to a single source line (`po_receive_in`, `dispatch_out`, or `receive_in`).
+
+Full RBAC rules: [data model](docs/DATA_MODEL.md). Warehouse path: [warehouse inventory](docs/WAREHOUSE_INVENTORY.md). Inventory ledger: [inventory](docs/INVENTORY.md). Transfers: [material requests](docs/MATERIAL_REQUESTS.md). Prisma models: `prisma/schema.prisma`.
 
 ## Setup
 
